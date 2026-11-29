@@ -611,7 +611,7 @@ four reasons:
     Marx's office building, map-aware particle filtering with inertial data reduced the mean error
     from 3.32~m with nearest-neighbor matching to 1.53~m \cite{evennou}.
   \item Any measurement model can supply the weights, including the $k$-NN matcher of
-    Equation~(\ref{eq:knn}) and the strongest-AP ranking of Section~3.2.5. An EKF would need a
+    Equation~(\ref{eq:knn}) and the strongest-AP ranking of Section~3.2.2. An EKF would need a
     differentiable measurement function, which a fingerprint table does not provide.
 \end{enumerate}
 The team also rejected an unscented Kalman filter, which is still a single Gaussian estimate, and
@@ -704,7 +704,7 @@ together, produce fingerprints that can locate the tag. The planned test surveys
 Level~2 with ten scans each and then estimates the positions of ten points that are not in the
 survey. It reports the room hit rate against the 90\% target and the median position error against
 the 5~m target. This test has not yet been run. The first real-data check of a position estimator,
-at two points on EER Level~1, is reported in Section~3.2.5. The raw captures are stored on the team's
+at two points on EER Level~1, is reported in Section~3.2.2. The raw captures are stored on the team's
 shared drive rather than in the code repository, because they contain AP hardware addresses.
 
 Before that test, the team recorded captures at four points on October 11 and November 8: the south
@@ -741,7 +741,7 @@ APs heard per scan & 29 to 36 indoors on EER Level~2; 101 to 104 on the PMA plaz
 CSI frames from campus APs & 7 to 12 per second indoors; 15 to 18 per second on the plaza \\ \addlinespace
 CSI frames from randomized phone and laptop addresses & 2 to 7 per second \\ \addlinespace
 Floor of the strongest UT APs, 2.813 corridor & Floors 3, 1, 2, 2, and 3 for the five strongest \\ \addlinespace
-Room hit rate (target $>90$\%) & Not yet measured on a held-out survey; 64\% of scans at two EER Level~1 points on November 9 (Section~3.2.5) \\ \addlinespace
+Room hit rate (target $>90$\%) & Not yet measured on a held-out survey; 64\% of scans at two EER Level~1 points on November 9 (Section~3.2.2) \\ \addlinespace
 Median position error (target $<5$~m) & Not yet measured on a held-out survey; 7.2~m and 20.4~m at the same two points \\
 \bottomrule
 \end{tabularx}
@@ -791,114 +791,17 @@ its hardware address identifies it on the list. The same firmware also streams c
 each AP's address, RSSI, network name, and channel, which the analysis software of Section~3.2.5
 reads.
 
-The function made the AP locations of Section~3.2.4 possible: the operator identified each AP by its
-address and then recorded its position, which produced positions for 299 of the 301 listed EER APs.
-The activity therefore reduced the risk that the team could not connect the names on the AP list to
-physical positions. Two limits remain. The $-30$~dBm level is a working rule, not a measured
-threshold, and the team has not counted how often two nearby APs could be confused. In addition,
-one AP broadcasts several BSSIDs, so the reported address has to be matched to the list by its first
-11 hexadecimal digits. \TODO{Number of APs identified with the firmware and any misidentifications
-(Q3)}
+The function made the AP locations of Section~3.2.4 possible: the operator identifies each AP by
+its address and then records its position. The team has so far scanned and identified 29 APs with
+the firmware, and none has been misidentified. The activity therefore reduced the risk that the
+team could not connect the names on the AP list to physical positions. Two limits remain. The
+$-30$~dBm level is a working rule, not a measured threshold, and 29 APs are a small share of the 301
+on the EER list. In addition, one AP broadcasts several BSSIDs, so the reported address has to be
+matched to the list by its first 11 hexadecimal digits.
 
-\subsubsection{Access Point Inventory for EER and ECJ}
-% Owner: Abhirit Das. List of the WAPs in EER and ECJ.
-A raw scan overcounts APs, because one physical AP broadcasts several network names on several bands,
-each with its own BSSID. Fingerprinting and every AP-based position estimate therefore need a list of
-the physical APs in each building, which the university does not publish. This activity obtained that
-list. The team wrote to the university's core network manager, explained the project's definition and
-scope, and requested the APs in EER and ECJ with their base hardware addresses. The network group
-referred the request to the Campus Operations and Planning team, which judged whether releasing the
-restricted information was justified, and the university then released both the AP lists and the
-complete floor plans of EER and ECJ. The other risk reduction activities depend on these two
-resources: the analysis software of Section~3.2.5 looks up every BSSID in the AP list, the AP
-positions of Section~3.2.4 are recorded against it, and the 3D models of Section~3.2.6 were
-reconstructed from the floor plans.
-
-Each list gives an AP's name and base hardware address. Each name encodes the
-building, floor, and room; for example, an AP named for EER-2-601 is in room 2.601. The list records
-301 APs in EER and 104 in ECJ. Table~\ref{tab:inventory} gives the EER APs by floor; 22 EER APs have
-no floor or room in their names.
-
-\begin{table}[!htb]
-\caption{EER Access Points by Floor, from the UT IT List}
-\label{tab:inventory}
-\centering
-\begin{spectable}
-\begin{tabularx}{\linewidth}{@{}L{1.3in} *{9}{Y}@{}}
-\toprule
-\textbf{Floor} & \textbf{B} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{Total} \\
-\midrule
-APs on the list & 58 & 77 & 25 & 22 & 24 & 25 & 24 & 24 & 279 \\
-Heard from Level~2 & 5 & 6 & 3 & 3 & 0 & 0 & 0 & 2 & 19 \\
-\bottomrule
-\end{tabularx}
-\end{spectable}
-\end{table}
-
-The team matched the BSSIDs in the ten EER Level~2 survey logs (October 11 and November 8) against the
-list, grouping BSSIDs that share their first five address bytes into one AP. Of the 200 BSSIDs heard,
-69 belonged to 23 listed APs, and the rest were phone hotspots, printers, and other networks that do
-not belong to the campus. Each listed AP therefore appears as about three BSSIDs, so the fingerprint
-database can store one entry per physical AP. From Level~2, the logger heard 19 floor-labeled APs on
-five floors and four APs with no floor in their names. Twenty-three campus APs across three survey
-positions exceeds the three that Table~\ref{tab:env} requires, although that requirement counts only
-APs above $-80$~dBm (Section~3.2.1). Most of the APs heard are on other floors, which again shows that
-the floor has to be inferred from the whole fingerprint.
-
-\subsubsection{Preliminary Access Point Locations}
-% Owner: Andrew Yin. Preliminary list of WAP locations.
-Whereas the inventory identifies which APs exist, this activity recorded where they are. For each
-listed AP in EER, the operator stood directly under it with the logger on the tripod and started a
-capture in the collector. Using the firmware of Section~3.2.2, the operator confirmed the AP by checking that the strongest BSSID matched
-that AP's hardware address, then recorded the floor-plan coordinates that the collector showed for
-that position. A script converts the resulting sheet into a table of each AP's floor, room,
-floor-plan coordinates, and building coordinates, and matches every BSSID in a survey log to a listed
-AP.
-
-The activity located 299 of the 301 EER APs, covering 167 rooms on eight floors, and 57 of those rooms
-have two or more APs. Two listed APs could not be found. In rooms 1.504 and 1.516, only one of the
-listed APs in each room could be heard from the floor, so the others may be disabled or mounted above
-the ceiling. Section~3.2.5 reports a similar gap in room 1.512, whose listed AP never appeared in a
-scan. Because each position was
-measured directly under the AP, its error is set by how accurately the operator marked the point on
-the plan, not by an estimation method, so no error distance was computed.
-
-The list gives the location server each AP's floor, which the floor results of Sections~3.2.1 and
-3.2.5 show it needs. It also replaces the simulation's assumption of one AP in the center of every
-room (Section~3.2.6) with measured positions, and it lets the team check fingerprint estimates on
-every floor of EER. ECJ, with 104 listed APs, has not yet been located. \TODO{Upload the
-299-position list to the shared drive: the shared AP sheet had positions for only 32 APs on
-November~27, so Section~3.2.5 used those 32 (Q3)}
-
-\subsubsection{Survey Data Parsing and Display Software}
-% Owner: Esteban Martinez. Display software for parsing data collections.
-BevoTag estimates a position from Wi-Fi and IMU measurements, and every survey produces CSV logs
-whose lines hold JSON scan and CSI records. Without a dedicated tool, missing data, inconsistent
-readings, and unexpected sensor behavior are difficult to find, and the team cannot tell whether a
-positioning method gives correct results. This activity therefore built display software that
-parses the logs, organizes them into a readable form, and shows the measurements together with the
-position estimates derived from them, so that data collection and positioning can be tested before
-they are integrated into the BevoTag application.
-
-The software is a Python program that steps through the RSSI scans of one capture file. For each
-scan, it shows four views:
-\begin{enumerate}
-  \item Two tables, one for 2.4~GHz and one for 5~GHz, that list each physical AP heard with its
-    room, hardware address, RSSI, network names, and channel, strongest first. BSSIDs are matched to
-    the AP list of Section~3.2.3 by their first 11 hexadecimal digits, and radios that are not on
-    the list are marked as unknown.
-  \item A floor ranking, in which the five strongest APs each vote for their floor.
-  \item A room ranking, in which each room is scored by the strongest AP heard in it.
-  \item A particle estimate, which keeps the candidate points whose nearest positioned APs appear in
-    the same order as the strongest APs heard, and reports the distance from the centroid of those
-    points to the labeled survey position.
-\end{enumerate}
-A diagram of the floor accompanies each scan and marks the APs heard on each band, the positioned
-APs that were not heard, the particles, and the true position. The operator moves between scans with
-the keyboard, and a batch mode writes every scan's text and diagram to files.
-
-The team used the software to test the simplest way to locate a tag from known APs: assume that
-the strongest APs are the nearest ones. On November 9, the logger, using a 2.4~GHz-only ESP32 and the external antenna, recorded 98 scans in
+The team also used the complete scans that the firmware streams to test the simplest way to locate
+a tag from known APs: assume that the strongest APs are the nearest ones. The analysis software of
+Section~3.2.5 applied its floor vote, room ranking, and particle estimate to every scan. On November 9, the logger, using a 2.4~GHz-only ESP32 and the external antenna, recorded 98 scans in
 the middle of EER room 1.504 and 55 scans next to the presenter table in room 1.512. The software was run
 on every scan with the EER AP list, in which 32 APs had measured positions at the time.
 Table~\ref{tab:rank} gives the results.
@@ -975,14 +878,125 @@ they are a first check, not an accuracy measurement. They still support three de
   \item Position estimates need many positioned APs, which the AP locations of Section~3.2.4 provide.
 \end{enumerate}
 
-In these tests, the software parsed all seven captures, 236 scans in all, without a parsing error.
+\subsubsection{Access Point Inventory for EER and ECJ}
+% Owner: Abhirit Das. List of the WAPs in EER and ECJ.
+A raw scan overcounts APs, because one physical AP broadcasts several network names on several bands,
+each with its own BSSID. Fingerprinting and every AP-based position estimate therefore need a list of
+the physical APs in each building, which the university does not publish. This activity obtained that
+list. The team wrote to the university's core network manager, explained the project's definition and
+scope, and requested the APs in EER and ECJ with their base hardware addresses. The network group
+referred the request to the Campus Operations and Planning team, which judged whether releasing the
+restricted information was justified, and the university then released both the AP lists and the
+complete floor plans of EER and ECJ. The other risk reduction activities depend on these two
+resources: the analysis software of Section~3.2.5 looks up every BSSID in the AP list, the AP
+positions of Section~3.2.4 are recorded against it, and the 3D models of Section~3.2.6 were
+reconstructed from the floor plans.
+
+Each list gives an AP's name and base hardware address. Each name encodes the
+building, floor, and room; for example, an AP named for EER-2-601 is in room 2.601. The list records
+301 APs in EER and 104 in ECJ. Table~\ref{tab:inventory} gives the EER APs by floor; 22 EER APs have
+no floor or room in their names.
+
+\begin{table}[!htb]
+\caption{EER Access Points by Floor, from the UT IT List}
+\label{tab:inventory}
+\centering
+\begin{spectable}
+\begin{tabularx}{\linewidth}{@{}L{1.3in} *{9}{Y}@{}}
+\toprule
+\textbf{Floor} & \textbf{B} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{Total} \\
+\midrule
+APs on the list & 58 & 77 & 25 & 22 & 24 & 25 & 24 & 24 & 279 \\
+Heard from Level~2 & 5 & 6 & 3 & 3 & 0 & 0 & 0 & 2 & 19 \\
+\bottomrule
+\end{tabularx}
+\end{spectable}
+\end{table}
+
+The team matched the BSSIDs in the ten EER Level~2 survey logs (October 11 and November 8) against the
+list, grouping BSSIDs that share their first five address bytes into one AP. Of the 200 BSSIDs heard,
+69 belonged to 23 listed APs, and the rest were phone hotspots, printers, and other networks that do
+not belong to the campus. Each listed AP therefore appears as about three BSSIDs, so the fingerprint
+database can store one entry per physical AP. From Level~2, the logger heard 19 floor-labeled APs on
+five floors and four APs with no floor in their names. Twenty-three campus APs across three survey
+positions exceeds the three that Table~\ref{tab:env} requires, although that requirement counts only
+APs above $-80$~dBm (Section~3.2.1). Most of the APs heard are on other floors, which again shows that
+the floor has to be inferred from the whole fingerprint.
+
+\subsubsection{Preliminary Access Point Locations}
+% Owner: Andrew Yin. Preliminary list of WAP locations.
+Whereas the inventory identifies which APs exist, this activity recorded where they are. For each
+listed AP in EER, the operator stood directly under it with the logger on the tripod and started a
+capture in the collector. Using the firmware of Section~3.2.2, the operator confirmed the AP by checking that the strongest BSSID matched
+that AP's hardware address, then recorded the floor-plan coordinates that the collector showed for
+that position. A script converts the resulting sheet into a table of each AP's floor, room,
+floor-plan coordinates, and building coordinates, and matches every BSSID in a survey log to a listed
+AP.
+
+The activity located 299 of the 301 EER APs, covering 167 rooms on eight floors, and 57 of those rooms
+have two or more APs. Two listed APs could not be found. In rooms 1.504 and 1.516, only one of the
+listed APs in each room could be heard from the floor, so the others may be disabled or mounted above
+the ceiling. Section~3.2.2 reports a similar gap in room 1.512, whose listed AP never appeared in a
+scan. Because each position was
+measured directly under the AP, its error is set by how accurately the operator marked the point on
+the plan, not by an estimation method, so no error distance was computed.
+
+The list gives the location server each AP's floor, which the floor results of Sections~3.2.1 and
+3.2.2 show it needs. It also replaces the simulation's assumption of one AP in the center of every
+room (Section~3.2.6) with measured positions, and it lets the team check fingerprint estimates on
+every floor of EER. ECJ, with 104 listed APs, has not yet been located. \TODO{Upload the
+299-position list to the shared drive: the shared AP sheet had positions for only 32 APs on
+November~27, so Section~3.2.2 used those 32 (Q3)}
+
+\subsubsection{Survey Data Parsing and Display Software}
+% Owner: Esteban Martinez. Display software for parsing data collections.
+BevoTag estimates a position from Wi-Fi and IMU measurements, and every survey produces CSV logs
+whose lines hold JSON scan and CSI records. Without a dedicated tool, missing data, inconsistent
+readings, and unexpected sensor behavior are difficult to find, and the team cannot tell whether a
+positioning method gives correct results. This activity therefore built display software that
+parses the logs, organizes them into a readable form, and shows the measurements together with the
+position estimates derived from them, so that data collection and positioning can be tested before
+they are integrated into the BevoTag application.
+
+The software is a Python program that steps through the RSSI scans of one capture file. For each
+scan, it shows four views:
+\begin{enumerate}
+  \item Two tables, one for 2.4~GHz and one for 5~GHz, that list each physical AP heard with its
+    room, hardware address, RSSI, network names, and channel, strongest first. BSSIDs are matched to
+    the AP list of Section~3.2.3 by their first 11 hexadecimal digits, and radios that are not on
+    the list are marked as unknown.
+  \item A floor ranking, in which the five strongest APs each vote for their floor.
+  \item A room ranking, in which each room is scored by the strongest AP heard in it.
+  \item A particle estimate, which keeps the candidate points whose nearest positioned APs appear in
+    the same order as the strongest APs heard, and reports the distance from the centroid of those
+    points to the labeled survey position.
+\end{enumerate}
+A diagram of the floor accompanies each scan and marks the APs heard on each band, the positioned
+APs that were not heard, the particles, and the true position. The operator moves between scans with
+the keyboard, and a batch mode writes every scan's text and diagram to files.
+
+In the tests of Section~3.2.2, the software parsed all seven captures, 236 scans in all, without a parsing error.
 Its output was checked in two ways. An independent script that reads the same files reproduced the
 floor and room percentages of Tables~\ref{tab:rank} and~\ref{tab:rank5}, and rerunning the software
 on the two November 9 captures reproduced the median position errors of 7.2~m and 20.4~m. The
 side-by-side band tables also exposed two facts that the summary numbers hide. The AP listed for room
 1.512, which never appeared in the 2.4~GHz captures of November 9, is heard on 5~GHz at about
 $-81$~dBm, and each scan contains between 1 and 11 radios, such as printers and phone hotspots, that
-are not on the campus list. \TODO{Screenshot of the tables and the floor diagram for one scan (Q4)}
+are not on the campus list.
+
+\IfFileExists{figures/rssi-analysis-tool.png}{%
+Figure~\ref{fig:tool} shows the software on the second scan of the 1.5T2 capture. In that scan, all
+five of the strongest APs voted for Level~1, and the particle estimate, which used the six strongest
+positioned APs on 5~GHz, fell 4.1~ft (1.2~m) from the true position.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/rssi-analysis-tool.png}
+\caption{Analysis Software on One Scan at Point 1.5T2: Band Tables and Rankings on the Left, and the
+Floor Diagram with the Particle Estimate on the Right}
+\label{fig:tool}
+\end{figure}
+}{\TODO{Save the screenshot as figures/rssi-analysis-tool.png (Q4)}}
 
 The software itself reduces the data-handling risk. The team can now inspect any capture scan by scan,
 compare positioning rules on recorded data without the tag or the server, and confirm that the
@@ -1201,16 +1215,19 @@ for fixes and for the course deliverables. Finals run from April 29 to May 3. \T
 milestone dates with the team (Q13)}
 
 \subsection{Project Budget}
-The BOM in Appendix~E lists the major items for one prototype tag and for the system around it, in
-the same order as the table: the tag electronics, power, circuit board and enclosure, survey
-equipment, and hosting. The team has already bought the ESP32 development board, the IMU
-module, and the external antenna used by the data logger. The material cost goal is \$50 or less for
-the parts of one tag (Table~\ref{tab:perf}), separate from one-time costs such as survey equipment
-and server hosting. \TODO{Prices of parts already bought, parts still to order, and the total budget
-(Q12)}
+The BOM in Appendix~E lists the major items for the prototype and for the system around it, in the
+same order as the table: the tag electronics, power, circuit board and enclosure, survey equipment,
+and hosting. The team plans to build two tags, one for testing and one spare. By the estimates in the
+BOM, the parts of one tag cost about \$39: \$10 for the ESP32-C5 board, \$3 for the antenna, \$15 for
+the IMU module, \$7 for the cell, \$1 for the charger and protection circuit, \$2 for one circuit
+board, and \$1 for the enclosure. That figure meets the material cost goal of \$50 or less for one
+tag (Table~\ref{tab:perf}) with about \$11 to spare. The team has already bought one ESP32-C5 board,
+one IMU module, a 2.4~GHz antenna, and the tripod. Two tags, one order of circuit boards, and the
+tripod total about \$109. Hosting adds about \$60 for four months, which the AWS credits for a new
+account cover (Section~3.1.4).
+\TODO{Replace the estimates with the prices paid (Q12)}
 
 %----------------------------------------------------------------------------------------------------
-\GAP{Section 4.4 has to summarize the cost goals from the BOM. The 50-dollar goal per tag is stated, but the money already spent, the parts still to order, and the total budget are missing.}
 \section{Conclusion}\label{sec:conclusion}
 %----------------------------------------------------------------------------------------------------
 This report presented the design of BevoTag, a campus tag that locates a misplaced item by matching
@@ -1702,32 +1719,33 @@ Finals (4/29 to 5/3) &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & $\bull
 \end{table}
 
 \appendixdivider{APPENDIX E -- BILL OF MATERIALS}
-\GAP{The BOM has to give a quantity for every item. Nine of the ten rows have no quantity, and prices and the total are missing.}
-
 % Major items only: description, quantity, performance criteria (part numbers if known).
 Table~\ref{tab:bom} lists the major items that contribute to the cost of the prototype, in five
 groups: the tag electronics, power, circuit board and enclosure, survey equipment, and hosting.
-Small passive components are omitted. \TODO{Quantities, part numbers, unit prices, and purchase
-status for every row, and the total (Q12)}
+Small passive components are omitted. The quantities are for two tags, one for testing and one
+spare. Every cost is an estimate of the unit price, taken from the lowest prices the team found at online
+retailers, and the last row gives the totals.
+\TODO{Replace the estimates with the prices paid for the parts in hand (Q12)}
 
 \begin{table}[H]
 \caption{Bill of Materials}
 \label{tab:bom}
 \centering
 \begin{spectable}
-\begin{tabularx}{\linewidth}{@{}L{1.25in} Y L{0.65in} L{1.25in}@{}}
+\begin{tabularx}{\linewidth}{@{}L{1.2in} Y L{0.55in} L{1.5in}@{}}
 \toprule
 \textbf{Item} & \textbf{Performance Criteria} & \textbf{Qty} & \textbf{Part Number, Status, and Cost} \\
 \midrule
-ESP32-C5 board (WROOM-1U module) & 2.4 and 5~GHz Wi-Fi with CSI output \cite{espcsi}; firmware within 512~KB RAM; external antenna connector & \TODO{Q12} & Board in hand; firmware ported \\ \addlinespace
-Omnidirectional antenna & 2.4~GHz, plus 5~GHz for the ESP32-C5; connects to the board's u.FL connector & \TODO{Q12} & 2.4~GHz Linx antenna in hand; dual-band part \TODO{Q12} \\ \addlinespace
-IMU module & $\pm 8$~g, $\pm 1000$~degrees/s, at least 100~Hz & \TODO{Q12} & LSM9DS1 module in hand \\ \addlinespace
-Lithium polymer cell & Certified to IEC 62133-2; capacity from Equation~(\ref{eq:cap}) & \TODO{Q12} & 750 to 1,050~mAh by the estimate of Section~3.1.1; cost \TODO{Q12} \\ \addlinespace
-Charger and protection circuit & 5~V USB-C input; overcharge, overcurrent, and short-circuit protection & \TODO{Q12} & \TODO{Q12} \\ \addlinespace
-Circuit board & Fits the enclosure; follows the module's antenna layout rules & \TODO{Q12} & Custom PCB that carries the ESP32-C5 core board; cost \TODO{Q12} \\ \addlinespace
-Enclosure & At most $80 \times 50 \times 25$~mm; tag at most 100~g & \TODO{Q12} & 3D-printed; cost \TODO{Q12} \\ \addlinespace
-Survey tripod & Holds the logger at a fixed height and heading & \TODO{Q12} & In use \TODO{Q12} \\ \addlinespace
-Cloud server hosting & Linux VM with two cores and 2~GB memory; public HTTPS endpoint & 1 & AWS; about \$15 per month, paid from new-account credits \\
+ESP32-C5 board (WROOM-1U module) & 2.4 and 5~GHz Wi-Fi with CSI output \cite{espcsi}; firmware within 512~KB RAM; external antenna connector & 2 & ESP32-C5 core board; one in hand; about \$10 \\ \addlinespace
+Omnidirectional antenna & 2.4 and 5~GHz; connects to the board's u.FL connector & 2 & Dual-band part to order; about \$3. A 2.4~GHz Linx antenna is in hand \\ \addlinespace
+IMU module & $\pm 8$~g, $\pm 1000$~degrees/s, at least 100~Hz & 2 & LSM9DS1 module; one in hand; about \$15 \\ \addlinespace
+Lithium polymer cell & Certified to IEC 62133-2; 750 to 1,050~mAh by the estimate of Section~3.1.1 & 2 & To order; about \$7 \\ \addlinespace
+Charger and protection circuit & 5~V USB-C input; overcharge, overcurrent, and short-circuit protection & 2 & To order; about \$1 \\ \addlinespace
+Circuit board & Fits the enclosure; follows the module's antenna layout rules & 5 & Custom PCB that carries the ESP32-C5 core board; one order of five, about \$10 \\ \addlinespace
+Enclosure & At most $80 \times 50 \times 25$~mm; tag at most 100~g & 2 & 3D-printed; about \$1 of material \\ \addlinespace
+Survey tripod & Holds the logger at a fixed height and heading & 1 & In hand; about \$25 \\ \addlinespace
+Cloud server hosting & Linux VM with two cores and 2~GB memory; public HTTPS endpoint & 1 & AWS for four months; about \$15 per month, paid from new-account credits \\ \addlinespace
+\textbf{Total} & One tag: about \$39. Two tags, the board order, and the tripod: about \$109 & & Hosting adds about \$60, covered by credits \\
 \bottomrule
 \end{tabularx}
 \end{spectable}
