@@ -124,17 +124,15 @@ helps students, faculty, and staff find a misplaced laptop, bag, or piece of sha
 University of Texas at Austin campus, including inside buildings, where satellite positioning fails
 and consumer tags depend on passing phones. Earlier this semester, the team defined the problem and
 its success criteria, reviewed published research and patents, and presented a preliminary design
-and laboratory results at an oral design review. This report combines that work into one design
-that the team is ready to implement.
+and laboratory results at an oral design review.
 
-The report first restates the design problem, the measurable specifications that a successful
-design will meet, and the items that the team will deliver. It then describes the system as a chain
-of subsystems, from the tag's hardware and firmware through a building survey and a location server
-to the user's map, and explains how each subsystem works and why the team chose it. Next, it reports
-the laboratory experiments that reduced the project's largest risks and describes the tests that
-will verify each subsystem and the complete system. The report closes with the team's planned
-activities, task assignments, schedule, and budget for the coming semester, which the appendixes
-detail, and with an assessment of the team's readiness to build the prototype.
+The report first restates the design problem, the specifications that a successful design will
+meet, and the deliverables. It then describes the system as a chain of subsystems, from the tag's
+hardware and firmware through a building survey and a location server to the user's map, and
+explains why the team chose each one. Next, it reports the laboratory experiments that reduced the
+project's largest risks and the tests that will verify the system. The report closes with the
+team's activities, task assignments, schedule, and budget for the coming semester and with an
+assessment of the team's readiness to build the prototype.
 
 %----------------------------------------------------------------------------------------------------
 \section{Design Project Background}\label{sec:background}
@@ -158,10 +156,9 @@ between tall buildings, and on any floor, using only the infrastructure that the
 Existing tracking methods fall short of this need in three ways:
 \begin{enumerate}
   \item \textbf{Satellite positioning fails indoors.} Global Navigation Satellite Systems (GNSS),
-    including the Global Positioning System (GPS), compute position from faint signals broadcast by
-    satellites about 20,200~km above the Earth \cite{gps}. These signals do not penetrate buildings
-    well \cite{hechan}, and between tall buildings, one experiment with a precise receiver lacking
-    inertial aiding measured root-mean-square errors greater than 9~m \cite{yoder}.
+    including the Global Positioning System (GPS), compute position from faint satellite signals \cite{gps} that do not penetrate buildings well
+    \cite{hechan}, and between tall buildings, one experiment measured root-mean-square errors
+    greater than 9~m \cite{yoder}.
   \item \textbf{Consumer tags depend on other people's phones.} The Apple AirTag and the Samsung
     Galaxy SmartTag2 broadcast a short-range Bluetooth signal that only nearby phones from the same
     manufacturer detect and report \cite{airtag}, \cite{smarttag}. For example, the location of a bag
@@ -173,22 +170,17 @@ Existing tracking methods fall short of this need in three ways:
 
 BevoTag answers these three limitations in the same order. First, it uses the campus Wi-Fi network,
 whose access points (APs) already cover the inside of every building. Second, the tag measures and
-reports its own signals over that network, so no passing phone is needed. Third, it improves on
-signal strength alone by fusing Wi-Fi position fixes with a motion sensor and with the building's
-floor plans. An inertial measurement unit (IMU) measures acceleration and rotation, and adding up
-these measurements, a technique called dead reckoning, tracks the tag smoothly between Wi-Fi fixes.
-Used alone, a low-cost IMU drifts by more than 150~m within 60~s \cite{imu}, so each Wi-Fi fix
-corrects the accumulated drift. Some Wi-Fi chips also report channel state information (CSI), the
-response of each of dozens of narrow frequency subcarriers \cite{espcsi}, which forms a more detailed
-fingerprint of a location than RSSI \cite{yangcsi}. In one comparison in the same rooms, CSI
-fingerprints had 30 to 39\% lower mean error than RSSI fingerprints \cite{deepfi}. The team treats RSSI fingerprinting as the
-baseline and evaluates CSI as an addition.
+reports its own signals over that network, so no passing phone is needed. Third, it improves on signal strength alone by fusing Wi-Fi position fixes with the building's
+floor plans and with an inertial measurement unit (IMU), a motion sensor that tracks the tag
+between Wi-Fi fixes. Used alone, a low-cost IMU drifts by more than 150~m within 60~s \cite{imu}, so
+each Wi-Fi fix corrects the accumulated drift. Some Wi-Fi chips also report channel state
+information (CSI), the response of each of dozens of narrow frequency subcarriers \cite{espcsi},
+which forms a more detailed fingerprint than RSSI \cite{yangcsi} and gave 30 to 39\% lower mean
+error in one comparison \cite{deepfi}.
 
 The project covers a working prototype tested in surveyed areas, starting with the Engineering
 Education and Research Center (EER). It excludes cellular connectivity, a campus-wide survey,
-mass-production tooling, and the tracking of people. The main challenges are identifying the
-room and the floor from Wi-Fi signals that vary from moment to moment and correcting IMU drift
-quickly enough to meet the accuracy targets.
+mass-production tooling, and the tracking of people.
 
 \subsection{Specifications}\label{sec:specs}
 A successful BevoTag implementation will identify the room that contains a tagged item in more than
@@ -198,8 +190,7 @@ targets from published Wi-Fi positioning results \cite{rssi} and its judgment of
 useful, and it has kept every target of the Project Definition. Room identification is the governing
 target. RSSI fingerprinting already reaches 1 to 5~m under favorable conditions \cite{rssi}, so the
 5~m median error is only a ceiling, whereas the simulated estimator of Section~\ref{sec:rr-model}
-identified the room in only 49 to 72\% of trials, a gap that the wall-aware fusion of
-Section~\ref{sec:server} is intended to close. Table~\vref{tab:perf} lists these and the other
+identified the room in only 49 to 72\% of trials. Table~\vref{tab:perf} lists these and the other
 performance targets.
 
 \begin{table}[!htb]
@@ -261,8 +252,7 @@ Display output & Estimate arrival to display & At most 1~s \\
 
 The user application will let a user select a tag, see its estimated location and the time of that
 estimate on a three-dimensional (3D) campus map, check its status, and configure a tag over USB-C.
-Table~\vref{tab:ui} sets a value for each requirement; the most important is that each new estimate
-appears within 1~s of its arrival in the application.
+Table~\vref{tab:ui} sets a value for each requirement.
 
 \begin{table}[!htb]
 \caption{User Interface Specifications}
@@ -288,8 +278,7 @@ BevoTag will operate in the physical conditions of the surveyed campus zones and
 and network environment that the university and the team provide. The tag will join utexas-iot, the
 network that the university provides for Internet of Things devices \cite{utiot}, because the main
 utexas network offers no 2.4~GHz service \cite{utwifi}. The location server will run on a cloud Linux
-virtual machine (VM), for the reasons given in Section~\ref{sec:server}. Because the team chose a web
-application rather than a native phone application, the application will run in current laptop and
+virtual machine (VM), for the reasons given in Section~\ref{sec:server}. The application will run in current laptop and
 phone browsers, which replace the ``iOS~17 or Android~13'' criterion of the Project Definition.
 Table~\vref{tab:env} sets these conditions.
 
@@ -323,16 +312,15 @@ At the end of EE~464, the second-semester senior design course, the team will de
 and displays the location of a tagged item within the surveyed campus areas, together with the data
 and documentation needed to extend it. The delivery will consist of six items:
 \begin{enumerate}
-  \item \textbf{BevoTag hardware device:} a compact, battery-powered tag in an enclosure that
-    collects Wi-Fi and motion measurements and sends them to the location server.
-  \item \textbf{Embedded firmware:} software on the tag that reads the sensors, timestamps each
-    measurement, monitors device status, and communicates over Wi-Fi.
+  \item \textbf{BevoTag hardware device:} a compact, battery-powered tag in an enclosure.
+  \item \textbf{Embedded firmware:} software on the tag that reads the sensors and reports over
+    Wi-Fi.
   \item \textbf{Campus survey and map:} Wi-Fi survey data and a digital 3D map of the designated
-    test areas that together let the system estimate, display, and evaluate the tag's location.
-  \item \textbf{Location server software:} cloud-hosted software that receives data from each tag,
-    produces or stores its position estimate, and provides the result to the user application.
-  \item \textbf{User application:} a web application in which a user can view a tag's estimated
-    location and status on the 3D campus map.
+    test areas.
+  \item \textbf{Location server software:} cloud-hosted software that estimates and stores each
+    tag's position.
+  \item \textbf{User application:} a web application that shows a tag's location and status on the
+    3D campus map.
   \item \textbf{Documentation:} the source code, the survey procedure, and test results measured
     against the specifications in this report.
 \end{enumerate}
@@ -383,11 +371,9 @@ Uses the Survey Database and Sends Each Estimate to the User Application}
 \label{fig:block}
 \end{figure}
 
-Figure~\ref{fig:block} reads from left to right, and its dashed outlines group the blocks that sit
-together physically. The tag firmware sends the hardware's measurements to the location server in
-reports over utexas-iot. The survey and fingerprint database, built from scans that the same hardware
-and firmware record during the survey phase, supplies reference fingerprints to the server and floor
-plans to the application. The following subsections describe each block, its inputs and outputs, and the reasons for
+In Figure~\ref{fig:block}, dashed outlines group the blocks that sit together physically, and the
+survey and fingerprint database is built from scans that the same tag hardware and firmware record
+during the survey phase. The following subsections describe each block, its inputs and outputs, and the reasons for
 its design.
 
 \subsubsection{Tag Hardware}\label{sec:hw}
@@ -399,32 +385,26 @@ raw radio and sensor data to the firmware running on the same microcontroller.
 
 The team chose the ESP32 family because it exposes CSI to user firmware \cite{espcsi} at low cost:
 an ESP32 module that captured 64-subcarrier CSI costs less than \$10 and weighs less than 10~g
-\cite{esp32tool}. The team's data logger, an ESP32 development board, recorded every capture in
-Section~\ref{sec:risk}. The tag will use the ESP32-C5 (ESP32-C5-WROOM-1U module), to which the team moved the logger
+\cite{esp32tool}. The tag will use the ESP32-C5 (ESP32-C5-WROOM-1U module), to which the team moved the logger
 firmware in late November, because it scans both 2.4~GHz and 5~GHz and its 5~GHz scans add APs that
 a 2.4~GHz radio cannot hear (Section~\ref{sec:rr-ranking}).
 
 The team rejected the other positioning signals that it considered. GNSS fails indoors
 \cite{hechan}, crowdsourced Bluetooth tags depend on passing phones \cite{airtag}, \cite{smarttag},
 Bluetooth beacons and ultra-wideband anchors would require new hardware in every room, and a
-cellular connection would add a paid data plan and a second radio. The tag will also omit a GNSS
-receiver, which saves cost, power, and board area. The plaza captures of
-Section~\ref{sec:rr-collect} heard more Wi-Fi radios outdoors than the indoor captures did, so Wi-Fi
-fingerprinting also covers the areas between buildings.
+cellular connection would add a paid data plan and a second radio. The tag will also omit a GNSS receiver, because the plaza captures of Section~\ref{sec:rr-collect}
+heard more Wi-Fi radios outdoors than the indoor captures did.
 
 The tag uses an external omnidirectional antenna, connected through a miniature coaxial (u.FL)
 connector, instead of the antenna printed on the ESP32 module. In the experiment of
 Section~\ref{sec:rr-collect}, the external antenna halved the largest change in an AP's RSSI when the
-board turned, from 10~dB to 5~dB. A smaller dependence on heading keeps the tag's fingerprints
-closer to the survey's.
+board turned, from 10~dB to 5~dB.
 
 The IMU is the LSM9DS1, a nine-axis module whose $\pm 8$~g accelerometer range and
 $\pm 2000$~degrees/s gyroscope range cover the inputs in Table~\ref{tab:io} at 100~Hz or faster. Its
-magnetometer also adds a compass heading for the fusion filter. The team has bought one module but
-has not yet recorded IMU data.
+magnetometer also adds a compass heading for the fusion filter.
 
-The battery sets the tag's size and mass. To meet the 24-hour target in Table~\ref{tab:perf}, its
-usable capacity $C$ needs to cover the tag's average current over a day. With the tag moving a
+To meet the 24-hour target in Table~\ref{tab:perf}, the battery's usable capacity $C$ needs to cover the tag's average current over a day. With the tag moving a
 fraction $f_m = 0.1$ of the time,
 \begin{equation}
   I_{\mathrm{avg}} = f_m I_m + (1 - f_m) I_s
@@ -438,8 +418,7 @@ average current while it is stationary and reports once a minute. The required c
 \end{equation}
 where $k > 1$ is a margin for battery aging and temperature. The team has not yet measured $I_m$
 and $I_s$. It estimates an average current of 20 to 25~mA, which with $k = 1.25$ gives a capacity of
-600 to 750~mAh by Equation~(\ref{eq:cap}). If a dual-band scan keeps taking the 10~s seen in the
-November 24 captures, the average rises to about 35~mA and the capacity to about 1,050~mAh.  The battery
+600 to 750~mAh by Equation~(\ref{eq:cap}).  The battery
 will be a lithium polymer cell, chosen for its energy density and certified to International
 Electrotechnical Commission (IEC) standard 62133-2 \cite{iec62133}, and the board will add charge,
 overcurrent, and short-circuit protection (Appendix~A).
@@ -455,7 +434,8 @@ rest of the system. Its inputs are Wi-Fi frames, scan results, IMU samples, and 
 outputs are telemetry reports to the location server and, over USB, survey records to the collector
 application.
 
-The data logger's firmware already performs the survey functions. A computer sends it commands as
+The team's data logger, an ESP32 development board, already runs firmware that performs the survey
+functions. A computer sends it commands as
 JavaScript Object Notation (JSON) text over a USB serial link: one command returns a complete Wi-Fi
 scan with each AP's basic service set identifier (BSSID), RSSI, and network name, and another
 returns only the strongest AP (Section~\ref{sec:rr-firmware}). 
@@ -473,19 +453,16 @@ In EE~464, the firmware will add a tracking mode with five functions:
 
 Several design choices follow from the standards and from the team's data. Following Institute of
 Electrical and Electronics Engineers (IEEE) standard 1451.0 \cite{std1451}, a hardware abstraction
-layer will separate the IMU and Wi-Fi drivers from the estimation code, so either sensor can change
-without rewriting the rest. The filter in function~2 protects bystanders: in the team's captures,
-phones and laptops with randomized addresses sent 2 to 7 frames per second, and the firmware will
-discard every frame whose transmitter is not an AP. Following Apple's lost-and-found patent, the
+layer will separate the IMU and Wi-Fi drivers from the estimation code. The filter in function~2 protects bystanders by discarding every frame whose transmitter is not an
+AP. Following Apple's lost-and-found patent, the
 firmware will batch measurements so that the processor stays asleep longer \cite{apple}. Telemetry
 will use the chip's hardware Advanced Encryption Standard (AES) accelerator, secure boot will accept
 only signed images, and a factory reset will erase stored credentials and history (Appendix~A).
 
 The tag will send measurements, and the server will compute the position, because a
 floor-plan-aware particle filter is computationally expensive \cite{evennou} and would strain the
-tag's memory and battery. The prototype will also use RSSI only. CSI arrived sparsely in the team's
-captures (Section~\ref{sec:rr-collect}), and capturing and sending it would cost processing and
-power. The team will add CSI later only if it improves room identification on held-out survey points
+tag's memory and battery. The prototype will also use RSSI only, because CSI arrived sparsely in the team's captures
+(Section~\ref{sec:rr-collect}) and costs processing and power to capture and send. The team will add CSI later only if it improves room identification on held-out survey points
 by a margin comparable to the published comparison \cite{deepfi}. Intel's patent on CSI fingerprint
 matching has expired, so either outcome is free of patent risk \cite{intel}.
 
@@ -497,13 +474,12 @@ fingerprint table to the location server and building geometry to the user appli
 The team records the survey with Signal Studio, a browser-based collector application that the team
 wrote this semester. An operator connects the data logger to a laptop, marks the survey point on the
 floor plan, and records labeled scans to a comma-separated values (CSV) log. The application
-averages the repeated scans at each point into a fingerprint: the building, floor, horizontal
-position, heading, time, and mean RSSI of each BSSID heard. The database also holds the list of
+averages the repeated scans at each point into a fingerprint, the mean RSSI of each BSSID heard. The database also holds the list of
 campus APs that UT information technology (IT) staff supplied, 301 in EER and 104 in Ernest Cockrell
 Jr.\ Hall (ECJ), whose names give the room of most APs (Section~\ref{sec:rr-inventory}).
 
 The survey method follows the two-phase fingerprinting that Bahl and Padmanabhan established
-\cite{radar}, which needs no new infrastructure. After the prior-art search, the team revised the
+\cite{radar}. After the prior-art search, the team revised the
 protocol in four ways:
 \begin{enumerate}
   \item Scans will be recorded facing at least four directions at each survey point, because the
@@ -521,8 +497,7 @@ protocol in four ways:
 The team will record each point by standing still rather than fitting a walked path, which avoids
 the claims of Ricoh's active patent \cite{ricoh}. In EE~464, two-person survey sessions will cover
 EER Levels~1 and 2, with at least one point in every accessible room and further points along the
-corridors. The fingerprint table will be stored on the location server in the collector's CSV
-format.
+corridors.
 
 \subsubsection{Location Server and Fusion}\label{sec:server}
 The location server turns each tag's telemetry into a position. Its inputs are telemetry reports and
@@ -536,12 +511,11 @@ profile blocks every unsolicited inbound connection \cite{utprofiles}, and the I
 Department of Electrical and Computer Engineering (ECE) require the consent of the university's
 Information Security Office to run a web service locally \cite{eceweb}. A cloud server also keeps
 the tag an ordinary network client, as the university's acceptable use policy expects \cite{utaup}.
-The team plans to host the server on Amazon Web Services (AWS), where an instance with two virtual
-processors and 2~GB of memory costs about \$15 per month, or about \$60 from January to early May.
-That cost is within the \$100 credit that a new account receives \cite{awsfree}.
+The team plans to host the server on Amazon Web Services (AWS), at a cost of about \$60 for the semester, which is within the \$100 credit that a new account
+receives \cite{awsfree}.
 
 For each report, the server first matches the Wi-Fi scan against the fingerprints. The baseline
-matcher, already built into Signal Studio, is a weighted $k$-nearest-neighbor ($k$-NN) search. It
+matcher is a weighted $k$-nearest-neighbor ($k$-NN) search. It
 compares up to $N = 32$ of the strongest BSSIDs in the query with each survey point $j$ using the
 root-mean-square RSSI difference
 \begin{equation}
@@ -567,9 +541,8 @@ The team chose a particle filter for position over an EKF \cite{welch} for four 
   \item Wi-Fi evidence is ambiguous. Different rooms can give similar fingerprints, and an EKF, which
     holds one Gaussian estimate, would average two candidate rooms into a point between them. A
     particle filter keeps both candidates until new scans separate them.
-  \item A floor change is a sudden step. Each particle carries a floor number that may change only
-    inside a mapped stairwell or elevator, so the filter cannot report a floor change in the middle
-    of a hallway.
+  \item Each particle carries a floor number that may change only inside a mapped stairwell or
+    elevator, so the filter cannot report a floor change in a hallway.
   \item Floor-plan constraints are simple to apply. A particle that crosses a wall receives zero
     weight, a rule that an EKF cannot use because it is not differentiable. In one office building,
     map-aware particle filtering with inertial data reduced the mean error from 3.32~m to 1.53~m
@@ -577,15 +550,10 @@ The team chose a particle filter for position over an EKF \cite{welch} for four 
   \item Any measurement model can supply the weights, including the $k$-NN matcher of
     Equation~(\ref{eq:knn}), whereas an EKF needs a differentiable measurement function.
 \end{enumerate}
-The team also rejected an unscented Kalman filter, which still holds a single Gaussian estimate. A
-filter of about 300 particles needs about 5~KB of memory and, with 20 APs in a scan, about 6,000
-weight calculations per scan, which is a negligible load for the server.
 
 For orientation, a complementary filter is sufficient, because the orientation of a slowly moving
-tag changes smoothly and an EKF would add computation and tuning effort for little accuracy. Because
-steel and wiring bend the magnetic field indoors, the filter will apply the magnetometer correction
-only when the measured field strength and dip angle are within 15\% and 10~degrees of their
-calibrated values. The team will tune both limits on recorded data.
+tag changes smoothly and an EKF would add computation and tuning effort for little accuracy. Because steel and wiring bend the magnetic field indoors, the filter will apply the magnetometer
+correction only when the measured field is close to its calibrated strength and dip angle.
 
 The design does not integrate the accelerometer to obtain position. A constant accelerometer bias $b$
 grows into a position error
@@ -598,12 +566,11 @@ acceleration, about 0.88~m/s$^2$ \cite{lsm9ds1}, for which Equation~(\ref{eq:dri
 after 10~s.  The IMU instead
 serves three functions:
 \begin{enumerate}
-  \item Motion detection: when the tag is still, the particle filter reduces its motion noise, so
-    that successive Wi-Fi scans tighten the estimate.
-  \item Dead reckoning: while a person carries the tag, detected steps and the heading move the
-    particles between Wi-Fi fixes.
-  \item Stair detection: when the filter detects the acceleration pattern of climbing stairs,
-    particles inside a stairwell become more likely to change floor.
+  \item Motion detection, which lets the particle filter reduce its motion noise when the tag is
+    still.
+  \item Dead reckoning, in which detected steps and the heading move the particles between Wi-Fi
+    fixes.
+  \item Stair detection, which makes particles inside a stairwell more likely to change floor.
 \end{enumerate}
 
 If the particle filter does not improve room accuracy on logged EER walks by at least 10 percentage
@@ -612,8 +579,7 @@ moving average. BevoTag will correct the inertial estimate at every
 fingerprint fix rather than only at AP handovers, which avoids the claims of BlackBerry's active
 patent \cite{blackberry}.
 
-Finally, the server converts the estimate into latitude, longitude, and floor and stores it with
-the report's timestamp and the tag's status. Each owner will sign in with a username and a
+Each owner will sign in with a username and a
 password, of which the server will store only a salted hash. Location history will be encrypted in
 transit, restricted to each tag's owner, and deleted at the end of the project.
 
@@ -623,18 +589,15 @@ and status on a 3D model of the building. Its inputs are the estimates and statu
 server, the building geometry, and the user's tag selection and map controls; its outputs are the
 map display and, over USB-C, configuration commands to a tag.
 
-The application will grow from the 3D building view of Signal Studio, which already runs in a
-browser. That view contains 3D models of EER, ECJ, and the Aerospace Engineering Building (ASE),
+The application will grow from the 3D building view of Signal Studio. That view contains 3D models of EER, ECJ, and the Aerospace Engineering Building (ASE),
 reconstructed from campus floor plans, and it already shows survey points, an RSSI heatmap, and a
 $k$-NN position estimate as a marker on the estimated floor (Section~\ref{sec:rr-model}). In EE~464,
 the team will add the functions that Table~\ref{tab:ui} requires: a list of up to five tags, a
 marker that updates within 1~s of each new estimate, the time of the estimate, the battery level,
-and the online or offline state. The collector's existing browser serial connection will provide
-the USB-C setup and debugging link.
+and the online or offline state.
 
 The team chose a web application over a native phone application because it runs on laptops and
-phones without an app store, it reuses a 3D model that the team has already built and tested, and the
-existing view already fits a 390-pixel phone-width screen without horizontal scrolling. 
+phones without an app store and reuses a 3D model that the team has already built and tested. 
 
 \subsection{Risk Reduction}\label{sec:risk}
 % Owner names stay in these comments only; the report text is third person.
@@ -645,21 +608,18 @@ displayed reliably, whether the strongest APs reveal the tag's room and floor, a
 can show a position on the correct floor of a real building. The team ran first versions of the two
 shared experiments in its risk reduction plan, whose full protocols remain to be run. Each member
 also completed one individual activity, and the team combined the results of those activities in a
-first positioning test on recorded scans. The following subsections report the methods, results, and
-analysis of each.
+first positioning test on recorded scans.
 
 \subsubsection{Wi-Fi Data Collection and Antenna Comparison}\label{sec:rr-collect}
 % Team experiments from docs/risk-reduction-plan.md, with the captures summarized for the
 % oral design review (docs/oral-design-review/analysis/chart_data.json).
 The first shared experiment tests whether the ESP32 logger and the collector application together
-produce fingerprints that can locate the tag. The planned test surveys 20 points on EER Level~2 and
-then estimates the positions of ten points that are not in the survey, for comparison with the 90\%
-room target and the 5~m median-error target. The team has not yet run this test. As a first step, it
+produce fingerprints that can locate the tag. The team has not yet run the planned test, which surveys 20 points on EER Level~2 and estimates
+the positions of ten points that are not in the survey. As a first step, it
 recorded captures at four points on October 11 and November 8: the south corridor near room 2.813
 and a staircase corner near room 2.701 on EER Level~2, each facing north and east, and two corners
 of the plaza beside the Physics, Mathematics and Astronomy Building (PMA). Figure~\vref{fig:setup}
-shows the setup, in which the logger sat on a tripod at a fixed height and heading, connected by USB
-to a laptop running the collector.
+shows the setup.
 
 \begin{figure}[!htb]
 \centering
@@ -669,8 +629,7 @@ Collector}
 \label{fig:setup}
 \end{figure}
 
-Table~\vref{tab:capture} summarizes what these captures show. Signal strength at a fixed point was
-stable, the logger heard enough APs everywhere, and CSI arrived from campus APs, although sparsely.
+Table~\vref{tab:capture} summarizes what these captures show.
 
 \begin{table}[!htb]
 \caption{Results of the EER and Plaza Captures}
@@ -695,9 +654,7 @@ These results reduce one risk and expose another. The logger hears many more rad
 APs that Table~\ref{tab:env} requires, although only three campus APs exceeded the $-80$~dBm level
 of that requirement at the 2.813 corridor point, which meets it without margin. An RSSI that varies
 by about 1~dB at a fixed point is small compared with the change between rooms, so fingerprinting is
-feasible in EER. CSI arrived at only 7 to 18~frames per second from campus APs, far below the
-roughly 600~frames per second that an ESP32 captured from a transmitter it was connected to
-\cite{esp32tool}, so CSI will be sparse when the tag listens passively. The floor result is the new
+feasible in EER. CSI arrived at only 7 to 18~frames per second from campus APs, so CSI will be sparse when the tag listens passively. The floor result is the new
 risk: at both Level~2 points, which lie in EER's open central area, most of the strongest APs are
 installed on other floors. The list of APs heard therefore does not by itself identify the floor,
 which threatens the 95\% floor-identification target.
@@ -705,30 +662,22 @@ which threatens the 95\% floor-identification target.
 The second shared experiment tests whether an external omnidirectional antenna reduces the change in
 RSSI when the tag turns. The logger used the antenna printed on its module on October 11 and an
 external, vertically mounted omnidirectional antenna on November 8. At the 2.813 corridor point, the
-team compared each AP's RSSI facing north with its RSSI facing east. Because the October 11 capture
-had only one scan per direction, the comparison used single scans, with the median taken over 81
-scan pairs on November 8. For the 12 APs heard in both directions, the typical change fell from 3~dB
+team compared each AP's RSSI facing north with its RSSI facing east. For the 12 APs heard in both directions, the typical change fell from 3~dB
 with the printed antenna to 2~dB with the external antenna, and the largest change fell from 10~dB
-to 5~dB. The team therefore surveys only with the external antenna and will use one on the tag. This
-result is preliminary, however. The comparison mixes two days and covers one point and two
-directions, whereas the team planned four points, four directions, and 20 scans in each direction
-with each antenna. The team will run the full test with the tag's final antenna before the EE~464
-survey.
+to 5~dB. The team therefore surveys only with the external antenna and will use one on the tag. This result is preliminary, however, because the comparison mixes two days and covers one point
+and two directions. The team will run the full test of four points and four directions with the
+tag's final antenna before the EE~464 survey.
 
 \subsubsection{Access Point Inventory for EER and ECJ}\label{sec:rr-inventory}
 % Owner: Abhirit Das. List of the WAPs in EER and ECJ.
 A raw scan overcounts APs, because one physical AP broadcasts several network names on several bands,
 each with its own BSSID. Fingerprinting and every AP-based position estimate therefore need a list of
-the physical APs in each building, which the university does not publish. To obtain that list, the
-team wrote to the university's core network manager, explained the project's scope, and requested
-the APs in EER and ECJ with their base hardware addresses. After the Campus Operations and Planning
-team reviewed the request, the university released both the AP lists and the complete floor plans of
-EER and ECJ. The activities in the following subsections depend on these two resources.
+the physical APs in each building, which the university does not publish. The team requested that list from the university's core network manager, and after the Campus
+Operations and Planning team reviewed the request, the university released the AP lists and the
+complete floor plans of EER and ECJ.
 
-Each list gives an AP's name and base hardware address, and each name encodes the building, floor,
-and room; for example, an AP named for EER-2-601 is in room 2.601. The lists record 301 APs in EER
-and 104 in ECJ. Table~\vref{tab:inventory} gives the EER APs by floor; 22 EER APs have no floor or
-room in their names.
+Each AP's name encodes its building, floor, and room. Table~\vref{tab:inventory} gives the 301 EER APs by floor; 22 of them have no floor or room in
+their names.
 
 \begin{table}[!htb]
 \caption{EER Access Points by Floor, from the UT IT List}
@@ -747,77 +696,55 @@ Heard from Level~2 & 5 & 6 & 3 & 3 & 0 & 0 & 0 & 2 & 19 \\
 \end{table}
 
 The team matched the BSSIDs in the ten EER Level~2 survey logs of October 11 and November 8 against
-the list, grouping BSSIDs that share their first five address bytes into one AP. Of the 200 BSSIDs
-heard, 69 belonged to 23 listed APs, and the rest were phone hotspots, printers, and other networks
-that do not belong to the campus. Each listed AP therefore appears as about three BSSIDs, so the
+the list. Of the 200 BSSIDs
+heard, 69 belonged to 23 listed APs, and the rest did not belong to the campus. Each listed AP therefore appears as about three BSSIDs, so the
 fingerprint database can store one entry per physical AP. 
 
 \subsubsection{Access Point Identification Firmware}\label{sec:rr-firmware}
 % Owner: Ethan Chua. Firmware that locates a router by logging the strongest signal strength.
 The AP list gives the room of each AP but not its position within the room, and one room can hold
-several APs. BevoTag's position estimates need those positions, so the team needed a way to tell
-which listed AP is the one in front of the operator, and it added that function to the logger
-firmware.
+several APs. The team therefore added a function to the logger firmware that tells which listed AP is in front
+of the operator.
 
-On the command \texttt{strongest}, the firmware enters a loop. In each pass, it runs an active scan
-that includes hidden networks, selects the AP with the highest RSSI, and sends one JSON line with
-that AP's hardware address, network name, and RSSI; it then waits 2~s and scans again. The operator
-holds the logger close to an AP and reads the output. When the reported RSSI is about $-30$~dBm, the
+On the command \texttt{strongest}, the firmware repeatedly runs an active scan, selects the AP with
+the highest RSSI, and sends one JSON line with that AP's hardware address, network name, and RSSI. When the reported RSSI is about $-30$~dBm, the
 strongest AP reported is the AP in front of the logger, and its hardware address identifies it on
 the list.
 
 The team has so far identified 29 APs with this command, and none has been misidentified. The
 function therefore reduced the risk that the team could not connect the names on the AP list to
-physical positions. Three limits remain:
-\begin{enumerate}
-  \item The $-30$~dBm level is a working rule, not a measured threshold.
-  \item The command has been tried on only 29 APs.
-  \item One AP broadcasts several BSSIDs, so the reported address has to be matched to the list by
-    its first 11 hexadecimal digits.
-\end{enumerate}
+physical positions. The $-30$~dBm level is a working rule, however, not a measured threshold, and
+the command has been tried on only 29 APs.
 
 \subsubsection{Preliminary Access Point Locations}\label{sec:rr-locations}
 % Owner: Andrew Yin. Preliminary list of WAP locations.
-Whereas the inventory identifies which APs exist, the team next recorded where they are. For each
-listed AP in EER, the operator stood directly under it with the logger on the tripod and started a
-capture in the collector. The operator confirmed the AP by checking that the strongest BSSID matched
-that AP's hardware address, using the \texttt{strongest} command for 29 APs and complete captures
-for the others, and then recorded the floor-plan coordinates that the collector showed for that
-position. 
+Whereas the inventory identifies which APs exist, the team next recorded where they are. For each listed AP in EER, the operator stood directly under it with the logger, confirmed that the
+strongest BSSID matched that AP's hardware address, and recorded the floor-plan coordinates that the
+collector showed for that position. 
 
 The team located 299 of the 301 EER APs, in 167 rooms on the eight floors that have APs, and 57 of
-those rooms hold two or more APs. Two listed APs could not be found. In rooms 1.504 and 1.516, only
-one of the listed APs in each room could be heard from the floor, so the others may be disabled or
-mounted above the ceiling. Because each position was measured directly under the AP, its error is
-set by how accurately the operator marked the point on the plan, so no error distance was computed.
+those rooms hold two or more APs.
 
-The resulting list gives the location server each AP's floor, which the floor result of
-Section~\ref{sec:rr-collect} shows it needs, and it lets the team check position estimates on every
-floor of EER. The 104 listed APs in ECJ have not yet been located.
+The resulting list gives the location server each AP's floor and position. The 104 listed APs in ECJ have not yet been located.
 
 \subsubsection{Survey Data Parsing and Display Software}\label{sec:rr-software}
 % Owner: Esteban Martinez. Display software for parsing data collections.
-Every survey produces CSV logs whose lines hold JSON scan and CSI records. Without a dedicated tool,
-missing data, inconsistent readings, and unexpected sensor behavior are difficult to find, and the
-team cannot tell whether a positioning method gives correct results. The team therefore built
+Every survey produces CSV logs whose lines hold JSON scan and CSI records. The team therefore built
 display software that parses the logs and shows the measurements together with the position
 estimates derived from them.
 
 The software is a Python program that steps through the RSSI scans of one capture file. For each
 scan, it shows four views:
 \begin{enumerate}
-  \item Two tables, one for 2.4~GHz and one for 5~GHz, that list each physical AP heard with its
-    room, hardware address, RSSI, network names, and channel, strongest first. Radios that are not
-    on the AP list are marked as unknown.
+  \item Two tables, one for each band, that list each physical AP heard with its room, RSSI, and
+    channel, strongest first.
   \item A floor ranking, in which the five strongest APs each vote for their floor.
   \item A room ranking, in which each room is scored by the strongest AP heard in it.
   \item A particle estimate, which keeps the candidate points whose nearest positioned APs appear in
-    the same order as the strongest APs heard, and reports the distance from the centroid of those
-    points to the labeled survey position.
+    the same order as the strongest APs heard.
 \end{enumerate}
 A diagram of the floor accompanies each scan. Figure~\vref{fig:tool} shows the diagram for one scan
-at a point labeled 1.5T2 on EER Level~1. The diagram marks the APs heard on each band, the
-positioned APs that were not heard, the particles, and the true position. In that scan, the particle
+at a point labeled 1.5T2 on EER Level~1. In that scan, the particle
 estimate, which used the six strongest positioned APs on 5~GHz, fell 4.1~ft (1.2~m) from the true
 position.
 
@@ -831,18 +758,14 @@ Heard, the Particle Estimate, and the True Position}
 
 The software reduces the data-handling risk. It parsed all seven captures of
 Section~\ref{sec:rr-ranking}, 236 scans in all, without a parsing error, and an independent script
-that reads the same files reproduced its floor and room percentages. The team can now inspect any
-capture scan by scan and compare positioning rules on recorded data without the tag or the server.
+that reads the same files reproduced its floor and room percentages.
 The software reads only RSSI scans, however, and does not yet display CSI records.
 
 \subsubsection{Strongest Access Point Positioning Test}\label{sec:rr-ranking}
 % Shared test: Ethan Chua's firmware scans run through Esteban Martinez's analysis software.
 With the AP list, the AP positions, and the analysis software in place, the team tested the simplest
-way to locate a tag from known APs, which is to assume that the strongest APs are the nearest ones.
-The software applied its floor vote, room ranking, and particle estimate to every scan of each
-capture. On November 9, the logger, a 2.4~GHz-only ESP32 with the external antenna, recorded 98 scans
-in the middle of EER room 1.504 and 55 scans next to the presenter table in room 1.512. At the time,
-32 EER APs had measured positions. Table~\vref{tab:rank} gives the results.
+way to locate a tag from known APs, which is to assume that the strongest APs are the nearest ones. On November 9, the logger, a 2.4~GHz-only ESP32 with the external antenna, recorded 98 scans
+in the middle of EER room 1.504 and 55 scans next to the presenter table in room 1.512. Table~\vref{tab:rank} gives the results.
 
 \begin{table}[!htb]
 \caption{Strongest-AP Ranking on Two EER Level~1 Points}
@@ -864,9 +787,7 @@ Both points & 153 & 6\% & 64\% & -- \\
 The room in 1.504 was correct in every scan because that room's AP was always the strongest heard,
 whereas the AP listed for room 1.512 never appeared in a scan, so the strongest AP heard there was
 always in a different room. The floor vote failed at both points because basement APs, heard through
-the floor slab, outnumbered Level~1 APs among the five strongest. Only two of the positioned APs were
-heard at either point, so the particle estimate landed near the same spot in nearly every scan, and
-its error mainly reflects the distance between that spot and each test point.
+the floor slab, outnumbered Level~1 APs among the five strongest.
 
 On November 24, the team repeated the test with the dual-band ESP32-C5 at five points on EER
 Level~1: three in room 1.516, one in room 1.605, and the point labeled 1.5T2. Each capture holds 16
@@ -892,26 +813,19 @@ Room 1.605 & 16 & 100\% & 100\% & 0\% & 81\% & 14 / 35 \\
 \end{spectable}
 \end{table}
 
-On 5~GHz, the floor vote was correct in all 83 scans, and on 2.4~GHz it was correct in 81. Each scan
-held a median of 24 to 35 listed APs above $-80$~dBm on 5~GHz, compared with 5 to 14 on 2.4~GHz.
+On 5~GHz, the floor vote was correct in all 83 scans, and on 2.4~GHz it was correct in 81.
 Because the 2.4~GHz vote also improved on the November 9 result, and the rooms, the board, and the
-day all differ, these data do not show that the 5~GHz band alone corrected the floor vote. Room
-1.516 was correct in every scan on both bands, room 1.605 was correct only on 5~GHz, and no listed
-AP is named for 1.5T2, so the strongest-AP rule cannot return that point. The median error of the
-particle estimate ranged from 2.6~m at the room 1.605 point to 12.8~m at the first room 1.516 point.
+day all differ, these data do not show that the 5~GHz band alone corrected the floor vote. No listed
+AP is named for 1.5T2, so the strongest-AP rule cannot return that point.
 
 These results come from seven points on one floor, and scans at one point are nearly identical, so
-they are a first check, not an accuracy measurement. They still support three design decisions:
+they are a first check, not an accuracy measurement. They still support two design decisions:
 \begin{enumerate}
   \item The location server will use fingerprint matching or a floor classifier trained on surveyed
-    points, not AP names alone. On 2.4~GHz, the strongest AP is not always the nearest AP or on the
-    same floor, and a room without its own AP cannot be named by the strongest-AP rule on either
-    band.
-  \item The tag will use the dual-band ESP32-C5. Its 5~GHz scans supplied about three times as many
-    strong APs as its 2.4~GHz scans and gave the correct floor at every point tested, although not
-    yet in EER's open central area, where the Level~2 captures were taken.
-  \item Position estimates need many positioned APs, which the AP locations of
-    Section~\ref{sec:rr-locations} now provide.
+    points, not AP names alone, because the strongest AP is not always the nearest AP or on the same
+    floor.
+  \item The tag will use the dual-band ESP32-C5, whose 5~GHz scans gave the correct floor at every
+    point tested, although not yet in EER's open central area.
 \end{enumerate}
 
 \subsubsection{3D Building Model and Signal Map}\label{sec:rr-model}
@@ -931,25 +845,17 @@ both, the team built the 3D building view of Signal Studio, shown in Figure~\vre
 The view contains 3D models of three buildings reconstructed from the campus floor-plan drawings:
 EER with 9 levels (the basement and Levels~1 to 8), ECJ with 15, and ASE with 7. It imports collector
 logs, draws survey points and an RSSI heatmap, and runs the $k$-NN estimator of
-Equation~(\ref{eq:knn}). The models also export to the Industry Foundation Classes (IFC4) format
-used by computer-aided design tools. Because real survey data covered only a few points, the team
+Equation~(\ref{eq:knn}). Because real survey data covered only a few points, the team
 also built a simulation that places one AP at the center of every room and predicts RSSI with a
 log-distance path-loss model, with a loss of 5~dB for each wall and 15~dB for each floor.
 
-The team verified the view with automated tests, a check of the exported IFC4 files in the
-IfcOpenShell library, browser checks that included a 390-pixel phone-width layout, a comparison of
+The team verified the view with automated tests, a check of the files that it exports in the Industry Foundation Classes (IFC4) format, browser checks that included a 390-pixel phone-width layout, a comparison of
 ECJ's floor heights with its 2013 record drawings, and a held-out accuracy test on simulated data.
-The held-out test, run on November 19, measured how well the estimator identifies the room and floor
-of scans that are not in the survey. The simulation produced a survey of EER Levels~1 to 3 on a 10~ft
+For the held-out test, the simulation produced a survey of EER Levels~1 to 3 on a 10~ft
 (3.0~m) grid, 1,452 points in all. The team then generated 300 test scans at random positions inside
 Level~2 rooms, off the grid, added Gaussian noise to each RSSI value, and ran each scan through the
-estimator. Three cases bracketed the likely AP density and noise:
-\begin{enumerate}
-  \item One AP in every room (134 on Level~2), with 4~dB of noise.
-  \item APs only in the largest 20\% of rooms (27 on Level~2), closer to real campus density, with
-    4~dB of noise.
-  \item The sparse APs of case~2, with 8~dB of noise.
-\end{enumerate}
+estimator. The test covered one AP in every room with 4~dB of noise, APs only in the largest 20\% of rooms
+with 4~dB of noise, and those sparse APs with 8~dB of noise.
 Table~\vref{tab:model} gives the results of these checks and of the held-out test.
 
 \begin{table}[!htb]
@@ -977,30 +883,20 @@ Room hit rate, simulated & 72\% (AP in every room, 4~dB); 62\% (sparse, 4~dB); 4
 These results reduce two risks and sharpen a third. The user-interface risk is reduced, because a
 working 3D map already shows signals and a position on the correct floor of real campus buildings.
 The data-pipeline risk is also reduced, because the log format, import, matching, and display are
-built and tested, so real survey data can be loaded without new code. The third risk is room
+built and tested. The third risk is room
 identification. In simulation, the estimator found the floor every time and met the 5~m median-error
 target with margin, but it identified the room in only 49 to 72\% of trials, far short of the 90\%
-target, and the gap widened as APs became sparser and noise grew. Room identification, not distance
+target. Room identification, not distance
 error, is therefore the hard goal, which agrees with the prior-art finding that floor-plan
 constraints improve fingerprinting \cite{evennou} and supports a wall-aware fusion filter.
 
 The test also has clear limits. The simulation's path-loss values are uncalibrated assumptions, and
 the simulated 15~dB floor loss may explain the perfect floor result, which conflicts with the real
-captures of Section~\ref{sec:rr-collect}. The real captures imported so far cover only two survey
-points, too few to measure accuracy. Floor heights are unknown for 19 of the 31 levels, so vertical
-placement in the model is schematic, and walls do not yet constrain the estimate. The next step is
-to measure the room hit rate and position error on a real EER Level~2 survey with held-out points.
+captures of Section~\ref{sec:rr-collect}. Walls also do not yet constrain the estimate.
 
 \subsection{Test Plan}\label{sec:testplan}
 The team will verify each block of Figure~\ref{fig:block} and then the complete system against the
-specifications in Section~\ref{sec:specs}. Each test will produce a log that the team keeps with the
-source code, so that the final report can cite measured results.
-
-The subsystem tests check the interfaces of Figure~\ref{fig:block} one at a time, in the order in
-which data flow through them. The team will test the tag hardware on the bench with a current meter
-and then in its enclosure, the firmware by logging its reports on a laptop before the server exists,
-the database by holding out survey points, the server by replaying logged walks, and the application
-by timing its display of server updates. Table~\vref{tab:subtests} lists the key test for each
+specifications in Section~\ref{sec:specs}. Table~\vref{tab:subtests} lists the key test for each
 subsystem, the data it collects, and its success criterion.
 
 \begin{table}[!htb]
@@ -1025,8 +921,7 @@ User application & Send timed estimates from the server; select tags and change 
 The system-level tests then measure the specifications that only the complete system can meet. For
 the accuracy tests, a person will carry the tag to 20 held-out points on EER Levels~1 and 2 whose
 true positions the team has recorded independently of BevoTag, with three trials at each point at
-different times of day to capture changing conditions such as pedestrian traffic. The trials will
-include stationary and moving cases, indoors and outdoors. Table~\vref{tab:systests} lists the
+different times of day. Table~\vref{tab:systests} lists the
 system-level tests, which run in weeks 11 to 14 of the schedule in Appendix~D.
 
 \begin{table}[!htb]
@@ -1068,27 +963,20 @@ produces the course deliverables and the final documentation.
 
 \subsection{Task Assignments}
 The LRC in Appendix~C assigns a responsible member and supporting members to every WBS activity, and
-it keeps the roles that the team set in the Project Definition. In the embedded hardware and
-firmware sub-team, Esteban Martinez is responsible for the tag hardware and for documentation, and
-Li Shi is responsible for the firmware. In the localization and application software sub-team,
-Andrew Yin is responsible for the survey and database and for the location server and fusion filter,
-and Abhirit Das is responsible for the user application. Ethan Chua, the Project Lead, is responsible
-for integration and system testing and supports the design of the fusion filter.
+it keeps the roles that the team set in the Project Definition. Esteban Martinez is responsible for the tag hardware and for documentation, Li Shi for the
+firmware, Andrew Yin for the survey and database and for the location server and fusion filter, and
+Abhirit Das for the user application. Ethan Chua, the Project Lead, is responsible for integration
+and system testing.
 
-The assignments follow each member's experience. Esteban Martinez and Li Shi have embedded systems
-experience from the Texas Aerial Robotics student team and from industry internships, which suits
-the tag hardware and firmware. Andrew Yin's experience in mobile application development and machine
-learning applies to survey processing, fingerprint matching, and the location server, and Abhirit
-Das's experience in web application development applies to the user application. Ethan Chua's
-positioning research in the University of Texas Radionavigation Laboratory and his coursework in
-digital signal processing suit the Project Lead role and his support of the fusion filter. The
+The assignments follow each member's experience. Esteban Martinez and Li Shi have embedded systems experience from the Texas Aerial Robotics
+student team and from industry internships, Andrew Yin has experience in mobile application
+development and machine learning, Abhirit Das has experience in web application development, and
+Ethan Chua conducts positioning research in the University of Texas Radionavigation Laboratory. The
 division is also equitable: each member is responsible for at least one major task and supports at
 least one other, and all five take part in integration and testing.
 
 \subsection{Project Schedule}
-The Gantt chart in Appendix~D runs from December 5, 2026, to the end of finals on May 3, 2027. The
-dates of the EE~464 demonstration, the Open House, and the final report have not yet been announced,
-so the team set its own milestones, each on the Monday that begins a week of the semester. Work
+The Gantt chart in Appendix~D runs from December 5, 2026, to the end of finals on May 3, 2027. The course dates for EE~464 have not yet been announced, so the team set its own milestones. Work
 between semesters will confirm the parts, start the firmware's tracking mode, and begin the EER
 Level~2 survey. The spring semester begins on January 11, 2027, and the plan reaches seven milestones
 in this order:
@@ -1103,16 +991,13 @@ in this order:
   \item April 26, the last class day: the prototype and its documentation are delivered.
 \end{enumerate}
 The tag hardware, firmware, and server work fall in the first half of the semester, so that
-integration and system testing fill the second half and leave two weeks before the last class day
-for fixes and for the course deliverables. Finals run from April 29 to May 3.
+integration and system testing fill the second half and leave two weeks for fixes and for the course deliverables.
 
 \subsection{Project Budget}
 The BOM in Appendix~E lists the major items for the prototype and for the system around it, in the
 same order as the table: the tag electronics, power, circuit board and enclosure, survey equipment,
 and hosting. The team plans to build two tags, one for testing and one spare. By the estimates in the
-BOM, the parts of one tag cost about \$39: \$10 for the ESP32-C5 board, \$3 for the antenna, \$15 for
-the IMU module, \$7 for the cell, \$1 for the charger and protection circuit, \$2 for one circuit
-board, and \$1 for the enclosure. That figure meets the material cost goal of \$50 or less for one
+BOM, the parts of one tag cost about \$39. That figure meets the material cost goal of \$50 or less for one
 tag (Table~\ref{tab:perf}) with about \$11 to spare.  Two tags, one order of circuit boards, and the
 tripod total about \$109. Hosting adds about \$60 for four months, which the AWS credits for a new
 account cover (Section~\ref{sec:server}).
@@ -1696,7 +1581,7 @@ retailers, and the last row gives the totals.
 ESP32-C5 board (WROOM-1U module) & 2.4 and 5~GHz Wi-Fi with CSI output \cite{espcsi}; firmware within 512~KB RAM; external antenna connector & 2 & ESP32-C5 core board; one in hand; about \$10 \\ \addlinespace
 Omnidirectional antenna & 2.4 and 5~GHz; connects to the board's u.FL connector & 2 & Dual-band part to order; about \$3. A 2.4~GHz Linx antenna is in hand \\ \addlinespace
 IMU module & $\pm 8$~g, $\pm 1000$~degrees/s, at least 100~Hz & 2 & LSM9DS1 module; one in hand; about \$15 \\ \addlinespace
-Lithium polymer cell & Certified to IEC 62133-2; 600 to 1,050~mAh by the estimate of Section~\ref{sec:hw} & 2 & To order; about \$7 \\ \addlinespace
+Lithium polymer cell & Certified to IEC 62133-2; 600 to 750~mAh by the estimate of Section~\ref{sec:hw} & 2 & To order; about \$7 \\ \addlinespace
 Charger and protection circuit & 5~V USB-C input; overcharge, overcurrent, and short-circuit protection & 2 & To order; about \$1 \\ \addlinespace
 Circuit board & Fits the enclosure; follows the module's antenna layout rules & 5 & Custom PCB that carries the ESP32-C5 core board; one order of five, about \$10 \\ \addlinespace
 Enclosure & At most $80 \times 50 \times 25$~mm; tag at most 100~g & 2 & 3D-printed; about \$1 of material \\ \addlinespace
