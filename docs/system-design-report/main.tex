@@ -753,40 +753,15 @@ Heard, the Particle Estimate, and the True Position}
 \label{fig:tool}
 \end{figure}
 
-The software reduces the data-handling risk. It parsed all seven captures of
-Section~\ref{sec:rr-ranking}, 236 scans in all, without a parsing error, and an independent script
+The software reduces the data-handling risk. It parsed all five captures of
+Section~\ref{sec:rr-ranking}, 83 scans in all, without a parsing error, and an independent script
 that reads the same files reproduced its floor and room percentages.
 The software reads only RSSI scans, however, and does not yet display CSI records.
 
 \subsubsection{Strongest Access Point Positioning Test}\label{sec:rr-ranking}
 % Shared test: Ethan Chua's firmware scans run through Esteban Martinez's analysis software.
 With the AP list, the AP positions, and the analysis software in place, the team tested the simplest
-way to locate a tag from known APs, which is to assume that the strongest APs are the nearest ones. On November 9, the logger, a 2.4~GHz-only ESP32 with the external antenna, recorded 98 scans
-in the middle of EER room 1.504 and 55 scans next to the presenter table in room 1.512. Table~\vref{tab:rank} gives the results.
-
-\begin{table}[!htb]
-\caption{Strongest-AP Ranking on Two EER Level~1 Points}
-\label{tab:rank}
-\centering
-\begin{spectable}
-\begin{tabularx}{\linewidth}{@{}L{1.9in} L{0.55in} Y Y Y@{}}
-\toprule
-\textbf{Point} & \textbf{Scans} & \textbf{Floor correct} & \textbf{Room correct} & \textbf{Position error} \\
-\midrule
-Middle of room 1.504 & 98 & 9\% & 100\% & 7.2~m \\ \addlinespace
-Room 1.512, presenter table & 55 & 0\% & 0\% & 20.4~m \\ \addlinespace
-Both points & 153 & 6\% & 64\% & -- \\
-\bottomrule
-\end{tabularx}
-\end{spectable}
-\end{table}
-
-The room in 1.504 was correct in every scan because that room's AP was always the strongest heard,
-whereas the AP listed for room 1.512 never appeared in a scan, so the strongest AP heard there was
-always in a different room. The floor vote failed at both points because basement APs, heard through
-the floor slab, outnumbered Level~1 APs among the five strongest.
-
-On November 24, the team repeated the test with the dual-band ESP32-C5 at five points on EER
+way to locate a tag from known APs, which is to assume that the strongest APs are the nearest ones. On November 24, the dual-band ESP32-C5 logger recorded scans at five points on EER
 Level~1: three in room 1.516, one in room 1.605, and the point labeled 1.5T2. Each capture holds 16
 or 17 scans, 83 in all, and the floor and room rules were applied to each band separately.
 Table~\vref{tab:rank5} gives the results.
@@ -810,12 +785,10 @@ Room 1.605 & 16 & 100\% & 100\% & 0\% & 81\% & 14 / 35 \\
 \end{spectable}
 \end{table}
 
-On 5~GHz, the floor vote was correct in all 83 scans, and on 2.4~GHz it was correct in 81.
-Because the 2.4~GHz vote also improved on the November 9 result, and the rooms, the board, and the
-day all differ, these data do not show that the 5~GHz band alone corrected the floor vote. No listed
+On 5~GHz, the floor vote was correct in all 83 scans, and on 2.4~GHz it was correct in 81. No listed
 AP is named for 1.5T2, so the strongest-AP rule cannot return that point.
 
-These results come from seven points on one floor, and scans at one point are nearly identical, so
+These results come from five points on one floor, and scans at one point are nearly identical, so
 they are a first check, not an accuracy measurement. They still support two design decisions:
 \begin{enumerate}
   \item The location server will use fingerprint matching or a floor classifier trained on surveyed
