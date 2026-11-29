@@ -94,6 +94,7 @@
 
 % Draft placeholders: every missing fact shows in red in the PDF. Remove before submission.
 \newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\GAP}[1]{\par\smallskip\noindent\colorbox{yellow}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\setstretch{1.0}\small\textbf{STILL MISSING (instructions and rubric):} #1}}\par\smallskip}
 \begin{document}
 \thispagestyle{empty}
 
@@ -113,6 +114,7 @@ Tag That Combines Wi-Fi Fingerprinting and Motion Sensing''} \\
 \endgroup
 
 %----------------------------------------------------------------------------------------------------
+\GAP{Memo heading: the SUBJECT line has no subtitle, and the heading has to match the template exactly. Length: the instructions expect roughly 15 to 20 pages of text without figures, tables, references, and appendixes; the body now ends on page 28 and will grow when the TODOs are filled.}
 \section{Introduction}\label{sec:intro}
 %----------------------------------------------------------------------------------------------------
 % Two paragraphs (writing guide): purpose and context, then a summary of the document.
@@ -359,6 +361,7 @@ own motion, and the location server matches those measurements against the finge
 result with the motion data. Figure~\ref{fig:block} shows the five subsystems that carry out these
 phases and the order in which data pass between them.
 
+\GAP{Section 3.1 requires a detailed block diagram with every subsystem as a block, and the rubric grades it as clear, legible, and easy to follow. Figure 1 is still a placeholder.}
 \begin{figure}[!htb]\setstretch{1.0}
 \centering
 \newcommand{\blk}[1]{\fbox{\parbox[c][0.75in][c]{0.93in}{\centering #1}}}
@@ -601,6 +604,7 @@ heights of EER and ASE affect only the drawing, not the reported floor. \TODO{Wh
 application keeps a two-dimensional floor-plan view as a fallback, and who owns the application in
 EE~464 (Q11)}
 
+\GAP{Section 3.1 has to explain why each design was selected. These choices are still open: fusion filter (EKF or particle filter), where the position is computed and whether CSI is kept, battery chemistry and capacity with measured currents, custom PCB or not, cloud provider, and owner sign-in method.}
 \subsection{Risk Reduction}\label{sec:risk}
 % Owner names stay in these comments only; the report text is third person.
 This semester's laboratory work tested the risks most likely to stop the prototype: whether the
@@ -780,6 +784,7 @@ APs above $-80$~dBm (Section~3.2.1). Most of the APs heard are on other floors, 
 the floor has to be inferred from the whole fingerprint.
 \TODO{How the list was obtained and checked (Q3)}
 
+\GAP{Risk reduction has to give methods, results, and analysis. Section 3.2.3 has no method (how the list was obtained and checked), and its results repeat the matching analysis of Section 3.2.4.}
 \subsubsection{Preliminary Access Point Locations}
 % Owner: Andrew Yin. Preliminary list of WAP locations.
 Whereas the inventory identifies which APs exist, this activity recorded where they are. For each
@@ -815,6 +820,7 @@ parsing was checked (Q3)} \TODO{Plots and numbers, for example RSSI over positio
 per AP, scans per point, and rows dropped as bad or duplicate (Q3)} \TODO{What the result means for
 the design (Q3)}
 
+\GAP{Section 3.2.5 has no content yet: it needs what was built, the data sets parsed, the results with numbers or plots, and what they mean for the design.}
 \subsubsection{3D Building Model and Signal Map}
 % Owner: Li Shi. Web app 3D model and signal map. Source: docs/individual-risk-reduction/li-shi.md.
 The last activity tested two risks at once: whether a browser application can show real campus
@@ -961,6 +967,7 @@ Network and privacy compliance & Capture the tag's traffic on utexas-iot; read b
 \end{spectable}
 \end{table}
 
+\GAP{The test plan has procedures, data, and success criteria, but not the number of held-out points or the number of trials per test.}
 \TODO{Number of held-out points and trials per test, and the test dates (Q13)}
 
 %----------------------------------------------------------------------------------------------------
@@ -993,6 +1000,7 @@ and supports others, which spreads the workload evenly and matches each member's
 experience. \TODO{Each member's preferred role for EE~464, and whether the team keeps this split
 (Q11)}
 
+\GAP{Section 4.2 has to explain the rationale for the assignments, with equitable division of labor and each member's qualifications. The text gives one general sentence and names no qualifications.}
 \subsection{Project Schedule}
 The Gantt chart in Appendix~D runs from December 5, 2026, to the end of finals on May 3, 2027. Work
 between semesters will finish component selection and the remaining survey preparation. The spring
@@ -1003,6 +1011,7 @@ in the first half of the semester so that integration and system testing can beg
 activity in chronological order, for example hardware complete, first end-to-end fix, and test
 freeze (Q13)}
 
+\GAP{Section 4.3 has to give key milestones with specific dates in chronological order. Only the class calendar dates are present; hardware complete, first end-to-end fix, integration start, test freeze, demo day, Open House, and the final report are missing.}
 \subsection{Project Budget}
 The BOM in Appendix~E lists the major items for one prototype tag and for the system around it, in
 the same order as the table: the tag electronics, power, circuit board and enclosure, survey
@@ -1013,6 +1022,7 @@ and server hosting. \TODO{Prices of parts already bought, parts still to order, 
 (Q12)}
 
 %----------------------------------------------------------------------------------------------------
+\GAP{Section 4.4 has to summarize the cost goals from the BOM. The 50-dollar goal per tag is stated, but the money already spent, the parts still to order, and the total budget are missing.}
 \section{Conclusion}\label{sec:conclusion}
 %----------------------------------------------------------------------------------------------------
 This report presented the design of BevoTag, a campus tag that locates a misplaced item by matching
@@ -1034,6 +1044,7 @@ hardware and location server.
 % REFERENCES (IEEE style, required)
 %----------------------------------------------------------------------------------------------------
 \clearpage
+\GAP{The conclusion has to give a clear assessment of the team's preparation for EE 464 and its prospects for success. The assessment above is provisional until the survey test results and the design review feedback are added.}
 \section*{REFERENCES}
 \begingroup
 \setstretch{1.0}
@@ -1189,6 +1200,8 @@ doi: \url{10.6028/NIST.SP.800-88r2}.
   \clearpage\vspace*{0.20\textheight}\begin{center}\textbf{#1}\end{center}\clearpage}
 
 \appendixdivider{APPENDIX A -- RELEVANT STANDARDS}
+\GAP{The instructions require every comment received on the Project Definition's Appendix A to be addressed; this has not been confirmed.}
+
 % Updated from the Project Definition's appendix; address every TA comment on it.
 The standards and policies in this appendix lead BevoTag to use a Wi-Fi chip that exposes CSI
 and a pre-certified radio module, to separate its sensor drivers from its estimation code, to
@@ -1360,6 +1373,8 @@ ECE IT web hosting rule & Running a web service locally requires the consent of 
 \end{table}
 
 \appendixdivider{APPENDIX B -- WORK BREAKDOWN STRUCTURE}
+\GAP{The WBS needs a detailed breakdown of all activities; the activities below are a draft that the team has not confirmed.}
+
 % All activities and major tasks from submission of this report to the EE 464 prototype.
 Table~\ref{tab:wbs} lists the major tasks and activities from the submission of this report to the
 delivery of the EE~464 prototype. The tasks follow the subsystems of Figure~\ref{fig:block} and the
@@ -1387,6 +1402,8 @@ deliverables of Section~2.3. \TODO{Confirm and complete the activities under eac
 \end{table}
 
 \appendixdivider{APPENDIX C -- LINEAR RESPONSIBILITY CHART}
+\GAP{The LRC has to designate responsibilities for all tasks in the WBS. The chart stops at the seven major tasks and does not cover the activities.}
+
 % Responsibilities per team member for every WBS task.
 Table~\ref{tab:lrc} assigns each WBS task to a responsible member (R) and supporting members (S). All
 members take part in the system tests. The draft assignments carry over the roles from the Project
@@ -1415,6 +1432,8 @@ level (Q11)}
 \end{table}
 
 \appendixdivider{APPENDIX D -- GANTT CHART}
+\GAP{The Gantt chart has to show a timeline of all WBS activities and the related milestones. The chart has no bars, lists only the seven major tasks, and lacks the dates of demo day, Open House, and the final report.}
+
 % Every WBS activity and milestone, from right after submission to the end of EE 464.
 Table~\ref{tab:gantt} lays out the WBS tasks and milestones by week, from the submission of this
 report to the end of finals. Week~1 begins on Monday, January 11, 2027, the first class day; the last
@@ -1453,6 +1472,8 @@ Final report due & \multicolumn{18}{l}{\TODO{date (Q10)}} \\
 \end{table}
 
 \appendixdivider{APPENDIX E -- BILL OF MATERIALS}
+\GAP{The BOM has to give a quantity for every item. Nine of the ten rows have no quantity, and prices and the total are missing.}
+
 % Major items only: description, quantity, performance criteria (part numbers if known).
 Table~\ref{tab:bom} lists the major items that contribute to the cost of the prototype, in five
 groups: the tag electronics, power, circuit board and enclosure, survey equipment, and hosting.
