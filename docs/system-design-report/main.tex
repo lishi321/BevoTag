@@ -660,7 +660,7 @@ APs heard per scan & 29 to 36 indoors on EER Level~2; 101 to 104 on the PMA plaz
 CSI frames from campus APs & 7 to 12 per second indoors; 15 to 18 per second on the plaza \\ \addlinespace
 CSI frames from randomized phone and laptop addresses & 2 to 7 per second \\ \addlinespace
 Floor of the strongest UT APs, 2.813 corridor & Floors 3, 1, 2, 2, and 3 for the five strongest \\ \addlinespace
-Room hit rate (target $>90$\%) & Not yet measured on a held-out survey; 64\% of scans at two EER Level~1 points (Section~3.2.2) \\ \addlinespace
+Room hit rate (target $>90$\%) & Not yet measured on a held-out survey; 64\% of scans at two EER Level~1 points on November 9 (Section~3.2.2) \\ \addlinespace
 Median position error (target $<5$~m) & Not yet measured on a held-out survey; 7.2~m and 20.4~m at the same two points \\
 \bottomrule
 \end{tabularx}
@@ -739,14 +739,51 @@ floor at 1.512 was correct in 67\% of scans, but the floor at 1.504 dropped to 0
 positioned APs were heard at either point, so the particle estimate landed near the same spot in
 nearly every scan, and its error mainly reflects the distance between that spot and each test point.
 
-These results come from two points, and scans at one point are nearly identical, so they are a first
-check, not an accuracy measurement. They still support two design decisions. First, the strongest AP
-is not always the nearest AP or on the same floor, which agrees with the Level~2 captures of
-Section~3.2.1 and rules out a simple strongest-AP or voting rule for the floor. The location server
-therefore needs fingerprint matching or a floor classifier trained on surveyed points, not AP names
-alone. Second, position estimates need many positioned APs, which the AP locations of Section~3.2.4
-provide. The firmware has since moved to the ESP32-C5, and its 5~GHz scans have not yet been
-evaluated. \TODO{Confirm and add any other tests of the firmware and estimator (Q3)}
+On November 24, the test was repeated with the ESP32-C5, which scans both bands, at five points on
+EER Level~1: three in room 1.516, one in room 1.605, and one at a point labeled 1.5T2. Each capture
+holds 16 or 17 scans, 83 in all, and the floor and room rules were applied to each band separately.
+Table~\ref{tab:rank5} gives the results.
+
+\begin{table}[!htb]
+\caption{Strongest-AP Ranking by Band on Five EER Level~1 Points, ESP32-C5}
+\label{tab:rank5}
+\centering
+\begin{spectable}
+\begin{tabularx}{\linewidth}{@{}L{1.05in} L{0.5in} Y Y Y Y Y@{}}
+\toprule
+\textbf{Point} & \textbf{Scans} & \textbf{Floor correct, 2.4~GHz} & \textbf{Floor correct, 5~GHz} & \textbf{Room correct, 2.4~GHz} & \textbf{Room correct, 5~GHz} & \textbf{Median APs above $-80$~dBm, 2.4 / 5~GHz} \\
+\midrule
+Room 1.516, first & 17 & 100\% & 100\% & 100\% & 100\% & 8 / 24 \\ \addlinespace
+Room 1.516, second & 17 & 100\% & 100\% & 100\% & 100\% & 7 / 24 \\ \addlinespace
+Room 1.516, third & 17 & 88\% & 100\% & 100\% & 100\% & 5 / 24 \\ \addlinespace
+Point 1.5T2 & 16 & 100\% & 100\% & 0\% & 0\% & 7 / 27 \\ \addlinespace
+Room 1.605 & 16 & 100\% & 100\% & 0\% & 81\% & 14 / 35 \\
+\bottomrule
+\end{tabularx}
+\end{spectable}
+\end{table}
+
+On 5~GHz, the floor vote was correct in all 83 scans, and on 2.4~GHz it was correct in 81. Each scan
+held a median of 24 to 35 listed APs above $-80$~dBm on 5~GHz, compared with 5 to 14 on 2.4~GHz, so
+the five strongest 5~GHz APs were always on Level~1. The 2.4~GHz vote also improved on the November 9
+result, however, and the rooms, the board, and the day all differ, so these data do not show that the
+5~GHz band alone corrected the floor vote. Room 1.516 was correct in every scan on both bands. Room
+1.605 was correct only on 5~GHz, in 81\% of scans, and no listed AP is named for 1.5T2, so the
+strongest-AP rule cannot return that point.
+
+These results come from seven points on one floor, and scans at one point are nearly identical, so
+they are a first check, not an accuracy measurement. They still support three design decisions:
+\begin{enumerate}
+  \item The location server will use fingerprint matching or a floor classifier trained on surveyed
+    points, not AP names alone. On 2.4~GHz, the strongest AP is not always the nearest AP or on the
+    same floor, which agrees with the Level~2 captures of Section~3.2.1, and a room without its own
+    AP cannot be named by the strongest-AP rule on either band.
+  \item The tag will use the dual-band ESP32-C5. Its 5~GHz scans supplied about three times as many
+    strong APs as its 2.4~GHz scans and gave the correct floor at every point tested. This result has
+    not yet been tested in EER's open central area, where the Level~2 captures were taken.
+  \item Position estimates need many positioned APs, which the AP locations of Section~3.2.4 provide.
+\end{enumerate}
+\TODO{Confirm and add any other tests of the firmware and estimator (Q3)}
 
 \subsubsection{Access Point Inventory for EER and ECJ}
 % Owner: Abhirit Das. List of the WAPs in EER and ECJ.
