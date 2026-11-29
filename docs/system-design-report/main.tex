@@ -623,7 +623,7 @@ together, produce fingerprints that can locate the tag. The planned test surveys
 Level~2 with ten scans each and then estimates the positions of ten points that are not in the
 survey. It reports the room hit rate against the 90\% target and the median position error against
 the 5~m target. This test has not yet been run. The first real-data check of a position estimator,
-at two points on EER Level~1, is reported in Section~3.2.2. The raw captures are stored on the team's
+at two points on EER Level~1, is reported in Section~3.2.5. The raw captures are stored on the team's
 shared drive rather than in the code repository, because they contain AP hardware addresses.
 
 Before that test, the team recorded captures at four points on October 11 and November 8: the south
@@ -660,7 +660,7 @@ APs heard per scan & 29 to 36 indoors on EER Level~2; 101 to 104 on the PMA plaz
 CSI frames from campus APs & 7 to 12 per second indoors; 15 to 18 per second on the plaza \\ \addlinespace
 CSI frames from randomized phone and laptop addresses & 2 to 7 per second \\ \addlinespace
 Floor of the strongest UT APs, 2.813 corridor & Floors 3, 1, 2, 2, and 3 for the five strongest \\ \addlinespace
-Room hit rate (target $>90$\%) & Not yet measured on a held-out survey; 64\% of scans at two EER Level~1 points on November 9 (Section~3.2.2) \\ \addlinespace
+Room hit rate (target $>90$\%) & Not yet measured on a held-out survey; 64\% of scans at two EER Level~1 points on November 9 (Section~3.2.5) \\ \addlinespace
 Median position error (target $<5$~m) & Not yet measured on a held-out survey; 7.2~m and 20.4~m at the same two points \\
 \bottomrule
 \end{tabularx}
@@ -696,21 +696,129 @@ EE~464 survey.
 
 \subsubsection{Router Localization Firmware}
 % Owner: Ethan Chua. Firmware that locates a router by logging the strongest signal strength.
-This activity tested the simplest way to locate a tag from known routers: assume that the strongest
-APs are the nearest ones. The logger firmware was updated to stream every scan with each AP's
-address, RSSI, network name, and channel, and an analysis script ranks each scan in three ways:
-\begin{enumerate}
-  \item The five strongest physical APs each vote for the floor written in their names.
-  \item Each room is scored by the strongest AP heard in it.
-  \item A particle estimate keeps the candidate points whose nearest positioned APs appear in the
-    same order as the strongest ones heard.
-\end{enumerate}
-Because one AP broadcasts several network
-names, each on its own BSSID, the script first groups BSSIDs into physical APs by their first 11 hex
-digits.
+The AP list of Section~3.2.3 gives the room of each AP but not its position within the room, and
+one room can hold several APs. BevoTag's position estimates need those positions, so the team needed
+a way to tell which listed AP is the one in front of the operator. This activity added that function
+to the logger firmware.
 
-On November 9, the logger, using a 2.4~GHz-only ESP32 and the external antenna, recorded 98 scans in
-the middle of EER room 1.504 and 55 scans next to the presenter table in room 1.512. The script was run
+On the command \texttt{strongest}, the firmware enters a loop. In each pass, it runs a blocking
+active scan that includes hidden networks, selects the AP with the highest RSSI, and sends one JSON
+line with that AP's hardware address, network name, and RSSI; it then waits 2~s and scans again
+until the board is reset. The operator holds the logger close to an AP and reads the output. When
+the reported RSSI is about $-30$~dBm, the strongest AP reported is the AP in front of the logger, and
+its hardware address identifies it on the list. The same firmware also streams complete scans with
+each AP's address, RSSI, network name, and channel, which the analysis software of Section~3.2.5
+reads.
+
+The function made the AP locations of Section~3.2.4 possible: the operator identified each AP by its
+address and then recorded its position, which produced positions for 299 of the 301 listed EER APs.
+The activity therefore reduced the risk that the team could not connect the names on the AP list to
+physical positions. Two limits remain. The $-30$~dBm level is a working rule, not a measured
+threshold, and the team has not counted how often two nearby APs could be confused. In addition,
+one AP broadcasts several BSSIDs, so the reported address has to be matched to the list by its first
+11 hexadecimal digits. \TODO{Number of APs identified with the firmware and any misidentifications
+(Q3)}
+
+\subsubsection{Access Point Inventory for EER and ECJ}
+% Owner: Abhirit Das. List of the WAPs in EER and ECJ.
+A raw scan overcounts APs, because one physical AP broadcasts several network names on several bands,
+each with its own BSSID. Fingerprinting and every AP-based position estimate therefore need a list of
+the physical APs in each building, which the university does not publish. This activity obtained that
+list. The team wrote to the university's core network manager, explained the project's definition and
+scope, and requested the APs in EER and ECJ with their base hardware addresses. The network group
+referred the request to the Campus Operations and Planning team, which judged whether releasing the
+restricted information was justified, and the university then released both the AP lists and the
+complete floor plans of EER and ECJ. The other risk reduction activities depend on these two
+resources: the analysis software of Section~3.2.5 looks up every BSSID in the AP list, the AP
+positions of Section~3.2.4 are recorded against it, and the 3D models of Section~3.2.6 were
+reconstructed from the floor plans.
+
+Each list gives an AP's name and base hardware address. Each name encodes the
+building, floor, and room; for example, an AP named for EER-2-601 is in room 2.601. The list records
+301 APs in EER and 104 in ECJ. Table~\ref{tab:inventory} gives the EER APs by floor; 22 EER APs have
+no floor or room in their names.
+
+\begin{table}[!htb]
+\caption{EER Access Points by Floor, from the UT IT List}
+\label{tab:inventory}
+\centering
+\begin{spectable}
+\begin{tabularx}{\linewidth}{@{}L{1.3in} *{9}{Y}@{}}
+\toprule
+\textbf{Floor} & \textbf{B} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{Total} \\
+\midrule
+APs on the list & 58 & 77 & 25 & 22 & 24 & 25 & 24 & 24 & 279 \\
+Heard from Level~2 & 5 & 6 & 3 & 3 & 0 & 0 & 0 & 2 & 19 \\
+\bottomrule
+\end{tabularx}
+\end{spectable}
+\end{table}
+
+The team matched the BSSIDs in the ten EER Level~2 survey logs (October 11 and November 8) against the
+list, grouping BSSIDs that share their first five address bytes into one AP. Of the 200 BSSIDs heard,
+69 belonged to 23 listed APs, and the rest were phone hotspots, printers, and other networks that do
+not belong to the campus. Each listed AP therefore appears as about three BSSIDs, so the fingerprint
+database can store one entry per physical AP. From Level~2, the logger heard 19 floor-labeled APs on
+five floors and four APs with no floor in their names. Twenty-three campus APs across three survey
+positions exceeds the three that Table~\ref{tab:env} requires, although that requirement counts only
+APs above $-80$~dBm (Section~3.2.1). Most of the APs heard are on other floors, which again shows that
+the floor has to be inferred from the whole fingerprint.
+
+\subsubsection{Preliminary Access Point Locations}
+% Owner: Andrew Yin. Preliminary list of WAP locations.
+Whereas the inventory identifies which APs exist, this activity recorded where they are. For each
+listed AP in EER, the operator stood directly under it with the logger on the tripod and started a
+capture in the collector. Using the firmware of Section~3.2.2, the operator confirmed the AP by checking that the strongest BSSID matched
+that AP's hardware address, then recorded the floor-plan coordinates that the collector showed for
+that position. A script converts the resulting sheet into a table of each AP's floor, room,
+floor-plan coordinates, and building coordinates, and matches every BSSID in a survey log to a listed
+AP.
+
+The activity located 299 of the 301 EER APs, covering 167 rooms on eight floors, and 57 of those rooms
+have two or more APs. Two listed APs could not be found. In rooms 1.504 and 1.516, only one of the
+listed APs in each room could be heard from the floor, so the others may be disabled or mounted above
+the ceiling. Section~3.2.5 reports a similar gap in room 1.512, whose listed AP never appeared in a
+scan. Because each position was
+measured directly under the AP, its error is set by how accurately the operator marked the point on
+the plan, not by an estimation method, so no error distance was computed.
+
+The list gives the location server each AP's floor, which the floor results of Sections~3.2.1 and
+3.2.5 show it needs. It also replaces the simulation's assumption of one AP in the center of every
+room (Section~3.2.6) with measured positions, and it lets the team check fingerprint estimates on
+every floor of EER. ECJ, with 104 listed APs, has not yet been located. \TODO{Upload the
+299-position list to the shared drive: the shared AP sheet had positions for only 32 APs on
+November~27, so Section~3.2.5 used those 32 (Q3)}
+
+\subsubsection{Survey Data Parsing and Display Software}
+% Owner: Esteban Martinez. Display software for parsing data collections.
+BevoTag estimates a position from Wi-Fi and IMU measurements, and every survey produces CSV logs
+whose lines hold JSON scan and CSI records. Without a dedicated tool, missing data, inconsistent
+readings, and unexpected sensor behavior are difficult to find, and the team cannot tell whether a
+positioning method gives correct results. This activity therefore built display software that
+parses the logs, organizes them into a readable form, and shows the measurements together with the
+position estimates derived from them, so that data collection and positioning can be tested before
+they are integrated into the BevoTag application.
+
+The software is a Python program that steps through the RSSI scans of one capture file. For each
+scan, it shows four views:
+\begin{enumerate}
+  \item Two tables, one for 2.4~GHz and one for 5~GHz, that list each physical AP heard with its
+    room, hardware address, RSSI, network names, and channel, strongest first. BSSIDs are matched to
+    the AP list of Section~3.2.3 by their first 11 hexadecimal digits, and radios that are not on
+    the list are marked as unknown.
+  \item A floor ranking, in which the five strongest APs each vote for their floor.
+  \item A room ranking, in which each room is scored by the strongest AP heard in it.
+  \item A particle estimate, which keeps the candidate points whose nearest positioned APs appear in
+    the same order as the strongest APs heard, and reports the distance from the centroid of those
+    points to the labeled survey position.
+\end{enumerate}
+A diagram of the floor accompanies each scan and marks the APs heard on each band, the positioned
+APs that were not heard, the particles, and the true position. The operator moves between scans with
+the keyboard, and a batch mode writes every scan's text and diagram to files.
+
+The team used the software to test the simplest way to locate a tag from known APs: assume that
+the strongest APs are the nearest ones. On November 9, the logger, using a 2.4~GHz-only ESP32 and the external antenna, recorded 98 scans in
+the middle of EER room 1.504 and 55 scans next to the presenter table in room 1.512. The software was run
 on every scan with the EER AP list, in which 32 APs had measured positions at the time.
 Table~\ref{tab:rank} gives the results.
 
@@ -769,7 +877,9 @@ the five strongest 5~GHz APs were always on Level~1. The 2.4~GHz vote also impro
 result, however, and the rooms, the board, and the day all differ, so these data do not show that the
 5~GHz band alone corrected the floor vote. Room 1.516 was correct in every scan on both bands. Room
 1.605 was correct only on 5~GHz, in 81\% of scans, and no listed AP is named for 1.5T2, so the
-strongest-AP rule cannot return that point.
+strongest-AP rule cannot return that point. The median error of the particle estimate, which used
+the three strongest positioned APs on both bands, ranged from 2.6~m at the room 1.605 point to
+12.8~m at the first room 1.516 point.
 
 These results come from seven points on one floor, and scans at one point are nearly identical, so
 they are a first check, not an accuracy measurement. They still support three design decisions:
@@ -783,81 +893,21 @@ they are a first check, not an accuracy measurement. They still support three de
     not yet been tested in EER's open central area, where the Level~2 captures were taken.
   \item Position estimates need many positioned APs, which the AP locations of Section~3.2.4 provide.
 \end{enumerate}
-\TODO{Confirm and add any other tests of the firmware and estimator (Q3)}
 
-\subsubsection{Access Point Inventory for EER and ECJ}
-% Owner: Abhirit Das. List of the WAPs in EER and ECJ.
-A raw scan overcounts APs, because one physical AP broadcasts several network names on several bands,
-each with its own BSSID. This activity built the team's list of physical APs in EER and ECJ from the
-list provided by UT IT, which gives each AP's name and base hardware address. Each name encodes the
-building, floor, and room; for example, an AP named for EER-2-601 is in room 2.601. The list records
-301 APs in EER and 104 in ECJ. Table~\ref{tab:inventory} gives the EER APs by floor; 22 EER APs have
-no floor or room in their names.
+In these tests, the software parsed all seven captures, 236 scans in all, without a parsing error.
+Its output was checked in two ways. An independent script that reads the same files reproduced the
+floor and room percentages of Tables~\ref{tab:rank} and~\ref{tab:rank5}, and rerunning the software
+on the two November 9 captures reproduced the median position errors of 7.2~m and 20.4~m. The
+side-by-side band tables also exposed two facts that the summary numbers hide. The AP listed for room
+1.512, which never appeared in the 2.4~GHz captures of November 9, is heard on 5~GHz at about
+$-81$~dBm, and each scan contains between 1 and 11 radios, such as printers and phone hotspots, that
+are not on the campus list. \TODO{Screenshot of the tables and the floor diagram for one scan (Q4)}
 
-\begin{table}[!htb]
-\caption{EER Access Points by Floor, from the UT IT List}
-\label{tab:inventory}
-\centering
-\begin{spectable}
-\begin{tabularx}{\linewidth}{@{}L{1.3in} *{9}{Y}@{}}
-\toprule
-\textbf{Floor} & \textbf{B} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{Total} \\
-\midrule
-APs on the list & 58 & 77 & 25 & 22 & 24 & 25 & 24 & 24 & 279 \\
-Heard from Level~2 & 5 & 6 & 3 & 3 & 0 & 0 & 0 & 2 & 19 \\
-\bottomrule
-\end{tabularx}
-\end{spectable}
-\end{table}
+The software itself reduces the data-handling risk. The team can now inspect any capture scan by scan,
+compare positioning rules on recorded data without the tag or the server, and confirm that the
+hardware records the fields that fingerprinting needs. The software reads only RSSI scans, however;
+it does not yet display CSI records, and the team has not yet recorded IMU data.
 
-The team matched the BSSIDs in the ten EER Level~2 survey logs (October 11 and November 8) against the
-list, grouping BSSIDs that share their first five address bytes into one AP. Of the 200 BSSIDs heard,
-69 belonged to 23 listed APs, and the rest were phone hotspots, printers, and other networks that do
-not belong to the campus. Each listed AP therefore appears as about three BSSIDs, so the fingerprint
-database can store one entry per physical AP. From Level~2, the logger heard 19 floor-labeled APs on
-five floors and four APs with no floor in their names. Twenty-three campus APs across three survey
-positions exceeds the three that Table~\ref{tab:env} requires, although that requirement counts only
-APs above $-80$~dBm (Section~3.2.1). Most of the APs heard are on other floors, which again shows that
-the floor has to be inferred from the whole fingerprint.
-\TODO{How the list was obtained and checked (Q3)}
-
-\GAP{Risk reduction has to give methods, results, and analysis. Section 3.2.3 has no method (how the list was obtained and checked), and its results repeat the matching analysis of Section 3.2.4.}
-\subsubsection{Preliminary Access Point Locations}
-% Owner: Andrew Yin. Preliminary list of WAP locations.
-Whereas the inventory identifies which APs exist, this activity recorded where they are. For each
-listed AP in EER, the operator stood directly under it with the logger on the tripod and started a
-capture in the collector. The operator confirmed the AP by checking that the strongest BSSID matched
-that AP's hardware address, then recorded the floor-plan coordinates that the collector showed for
-that position. A script converts the resulting sheet into a table of each AP's floor, room,
-floor-plan coordinates, and building coordinates, and matches every BSSID in a survey log to a listed
-AP.
-
-The activity located 299 of the 301 EER APs, covering 167 rooms on eight floors, and 57 of those rooms
-have two or more APs. Two listed APs could not be found. In rooms 1.504 and 1.516, only one of the
-listed APs in each room could be heard from the floor, so the others may be disabled or mounted above
-the ceiling. Section~3.2.2 found a similar gap in room 1.512, whose listed AP never appeared in a
-scan. Because each position was
-measured directly under the AP, its error is set by how accurately the operator marked the point on
-the plan, not by an estimation method, so no error distance was computed.
-
-The list gives the location server each AP's floor, which the floor results of Sections~3.2.1 and
-3.2.2 show it needs. It also replaces the simulation's assumption of one AP in the center of every
-room (Section~3.2.6) with measured positions, and it lets the team check fingerprint estimates on
-every floor of EER. ECJ, with 104 listed APs, has not yet been located. \TODO{Upload the
-299-position list to the shared drive: the shared AP sheet had positions for only 32 APs on
-November~27, so Section~3.2.2 used those 32 (Q3)}
-
-\subsubsection{Survey Data Parsing and Display Software}
-% Owner: Esteban Martinez. Display software for parsing data collections.
-Every survey produces CSV logs whose lines hold JSON scan and CSI records, so the team needed a
-reliable offline tool to parse them and inspect the data before using it for fingerprinting. This
-activity built a standalone tool, separate from the collector's own import screen, that reads the
-logs, checks them, and plots them. \TODO{What was built, which data sets were parsed, and how the
-parsing was checked (Q3)} \TODO{Plots and numbers, for example RSSI over position, RSSI distribution
-per AP, scans per point, and rows dropped as bad or duplicate (Q3)} \TODO{What the result means for
-the design (Q3)}
-
-\GAP{Section 3.2.5 has no content yet: it needs what was built, the data sets parsed, the results with numbers or plots, and what they mean for the design.}
 \subsubsection{3D Building Model and Signal Map}
 % Owner: Li Shi. Web app 3D model and signal map. Source: docs/individual-risk-reduction/li-shi.md.
 The last activity tested two risks at once: whether a browser application can show real campus
