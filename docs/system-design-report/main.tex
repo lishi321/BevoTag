@@ -110,13 +110,12 @@
 \textbf{DATE:} & December 4, 2026 \fieldgap
 \textbf{TO:} & Dr.\ Haris Vikalo \\ & Mugdha Jadhao \fieldgap
 \textbf{FROM:} & Ethan Chua \\ & Esteban Martinez \\ & Li Shi \\ & Andrew Yin \\ & Abhirit Das \fieldgap
-\textbf{SUBJECT:} & System Design Report for BevoTag: \TODO{subtitle (Q15); for example, ``A Campus Item
-Tag That Combines Wi-Fi Fingerprinting and Motion Sensing''} \\
+\textbf{SUBJECT:} & System Design Report for BevoTag: An Item-Tracking Tag That Combines
+Wi-Fi Fingerprinting and Motion Sensing \\
 \end{tabular}
 \endgroup
 
 %----------------------------------------------------------------------------------------------------
-\GAP{Memo heading: the SUBJECT line has no subtitle, and the heading has to match the template exactly. Length: the instructions expect roughly 15 to 20 pages of text without figures, tables, references, and appendixes; the body now ends on page 28 and will grow when the TODOs are filled.}
 \section{Introduction}\label{sec:intro}
 %----------------------------------------------------------------------------------------------------
 % Two paragraphs (writing guide): purpose and context, then a summary of the document.
@@ -188,9 +187,9 @@ baseline and evaluates CSI as an addition.
 
 The project covers a working prototype tested in surveyed areas, starting with the Engineering
 Education and Research Center (EER). It excludes cellular connectivity, a campus-wide survey,
-mass-production tooling, and the tracking of people. The main challenges are deciding whether the
-tag or a server computes the position, capturing reliable CSI from signals that vary from moment to
-moment, and correcting IMU drift quickly enough to meet the accuracy targets.
+mass-production tooling, and the tracking of people. The main challenges are identifying the
+room and the floor from Wi-Fi signals that vary from moment to moment and correcting IMU drift
+quickly enough to meet the accuracy targets.
 
 \subsection{Specifications}
 A successful BevoTag implementation will identify the room that contains a tagged item in more than
@@ -351,9 +350,9 @@ Since the Project Definition, the team has adopted RSSI fingerprinting as the ba
 addition, revised the survey protocol after the prior-art search, and chosen a web application and a
 cloud-hosted location server. This section first describes
 the design concept and each subsystem, then reports the risk reduction experiments completed this
-semester, and finally presents the test plan for EE~464. \TODO{Summarize what Dr.\ Vikalo and
-Mugdha Jadhao said at the November 10 oral design review and any design change the team agreed to
-(Q5)}
+semester, and finally presents the test plan for EE~464. At the oral design
+review on November 10, Dr.\ Vikalo suggested that an EKF is more than attitude estimation requires,
+and the team therefore chose a lighter complementary filter for orientation (Section~3.1.4).
 
 \subsection{Design Concept}\label{sec:concept}
 BevoTag locates an item in two phases, as published Wi-Fi fingerprinting systems do \cite{radar}. In
@@ -414,8 +413,8 @@ every capture reported in Section~3.2 came from it. The first logger used a 2.4~
 hears only the 2.4~GHz band that the utexas-iot network serves \cite{utiot}. In late November, the
 firmware moved to the ESP32-C5 (ESP32-C5-WROOM-1U module), which scans both 2.4~GHz and 5~GHz and
 still exposes CSI. The 5~GHz band adds APs that a 2.4~GHz radio cannot hear, and 5~GHz signals are
-attenuated more by walls, which should make neighboring rooms easier to tell apart. The team plans to
-use the ESP32-C5 in the tag. \TODO{Confirm the ESP32-C5 as final (Q7)}
+attenuated more by walls, which should make neighboring rooms easier to tell apart. The team will
+use the ESP32-C5 in the tag.
 
 The team rejected the other positioning signals that it considered. GNSS fails indoors \cite{hechan}, crowdsourced
 Bluetooth tags depend on passing phones \cite{airtag}, \cite{smarttag}, and Bluetooth beacons and
@@ -550,10 +549,10 @@ protocol in four ways:
 \end{enumerate}
 The team will record each point by standing still rather than fitting a walked path, which avoids
 the claims of Ricoh's active patent \cite{ricoh}. Every survey session needs two people, one to
-carry the logger and one to operate the collector. \TODO{Survey extent for EE~464, for example which
-floors of EER beyond Level~2, and the number of points per floor (Q13)} \TODO{Database storage
-format and where it is hosted, for example files or a database on the location server (not covered
-by Q1--Q15)}
+carry the logger and one to operate the collector. In EE~464, the survey will cover EER Levels~1
+and 2, with at least one point in every accessible room and further points along the corridors. The
+fingerprint table will be stored in files on the location server, in the CSV format that the
+collector already writes.
 
 \subsubsection{Location Server and Sensor Fusion}
 The location server turns each tag's telemetry into a position. Its inputs are telemetry reports and
@@ -682,9 +681,7 @@ The team chose a web application over a native phone application because it runs
 phones without an app store, it reuses a 3D model that the team has already built and tested, and the
 existing view already fits a 390-pixel phone-width screen without horizontal scrolling. A native
 phone application remains a possible extension if time allows, but it is not a deliverable. The display shows a discrete floor rather than a measured height, so the unknown floor
-heights of EER and ASE affect only the drawing, not the reported floor. \TODO{Whether the
-application keeps a two-dimensional floor-plan view as a fallback, and who owns the application in
-EE~464 (Q11)}
+heights of EER and ASE affect only the drawing, not the reported floor.
 
 \subsection{Risk Reduction}\label{sec:risk}
 % Owner names stay in these comments only; the report text is third person.
@@ -724,8 +721,6 @@ Collector}
 
 Table~\ref{tab:capture} summarizes what these captures show. Signal strength at a fixed point was
 stable, the logger heard enough APs everywhere, and CSI arrived from campus APs at a usable rate.
-\TODO{Confirm these figures, recomputed from the October 11 and November 8 captures for the oral
-design review, with the members who recorded them (Q1)}
 
 \begin{table}[!htb]
 \caption{Results of the EER and Plaza Captures}
@@ -791,12 +786,13 @@ its hardware address identifies it on the list. The same firmware also streams c
 each AP's address, RSSI, network name, and channel, which the analysis software of Section~3.2.5
 reads.
 
-The function made the AP locations of Section~3.2.4 possible: the operator identifies each AP by
+The function supports the AP locations of Section~3.2.4, where the operator identifies each AP by
 its address and then records its position. The team has so far scanned and identified 29 APs with
-the firmware, and none has been misidentified. The activity therefore reduced the risk that the
+this command, and none has been misidentified; the other positions in Section~3.2.4 were confirmed
+from complete captures in the collector. The activity therefore reduced the risk that the
 team could not connect the names on the AP list to physical positions. Two limits remain. The
-$-30$~dBm level is a working rule, not a measured threshold, and 29 APs are a small share of the 301
-on the EER list. In addition, one AP broadcasts several BSSIDs, so the reported address has to be
+$-30$~dBm level is a working rule, not a measured threshold, and the command has been tried on only
+29 APs. In addition, one AP broadcasts several BSSIDs, so the reported address has to be
 matched to the list by its first 11 hexadecimal digits.
 
 The team also used the complete scans that the firmware streams to test the simplest way to locate
@@ -927,7 +923,7 @@ the floor has to be inferred from the whole fingerprint.
 % Owner: Andrew Yin. Preliminary list of WAP locations.
 Whereas the inventory identifies which APs exist, this activity recorded where they are. For each
 listed AP in EER, the operator stood directly under it with the logger on the tripod and started a
-capture in the collector. Using the firmware of Section~3.2.2, the operator confirmed the AP by checking that the strongest BSSID matched
+capture in the collector. The operator confirmed the AP by checking that the strongest BSSID matched
 that AP's hardware address, then recorded the floor-plan coordinates that the collector showed for
 that position. A script converts the resulting sheet into a table of each AP's floor, room,
 floor-plan coordinates, and building coordinates, and matches every BSSID in a survey log to a listed
@@ -944,9 +940,7 @@ the plan, not by an estimation method, so no error distance was computed.
 The list gives the location server each AP's floor, which the floor results of Sections~3.2.1 and
 3.2.2 show it needs. It also replaces the simulation's assumption of one AP in the center of every
 room (Section~3.2.6) with measured positions, and it lets the team check fingerprint estimates on
-every floor of EER. ECJ, with 104 listed APs, has not yet been located. \TODO{Upload the
-299-position list to the shared drive: the shared AP sheet had positions for only 32 APs on
-November~27, so Section~3.2.2 used those 32 (Q3)}
+every floor of EER. ECJ, with 104 listed APs, has not yet been located.
 
 \subsubsection{Survey Data Parsing and Display Software}
 % Owner: Esteban Martinez. Display software for parsing data collections.
@@ -1149,8 +1143,8 @@ Network and privacy compliance & Capture the tag's traffic on utexas-iot; read b
 \end{spectable}
 \end{table}
 
-\GAP{The test plan has procedures, data, and success criteria, but not the number of held-out points or the number of trials per test.}
-\TODO{Number of held-out points and trials per test, and the test dates (Q13)}
+Each accuracy test will use 20 held-out points on EER Levels~1 and 2, with three trials at each
+point at different times of day. The tests run in weeks 11 to 14 of the schedule in Appendix~D.
 
 %----------------------------------------------------------------------------------------------------
 \section{Project Management}\label{sec:pm}
@@ -1160,8 +1154,6 @@ delivery of the prototype at the end of the spring semester. It is organized aro
 deliverables of Section~2.3 and is detailed in four appendixes: the work breakdown structure (WBS) in
 Appendix~B, the linear responsibility chart (LRC) in Appendix~C, the Gantt chart in Appendix~D, and
 the bill of materials (BOM) in Appendix~E. The following subsections summarize each one.
-\TODO{Replace the draft tasks, owners, durations, and costs in Appendixes~B to E with the team's
-answers (Q10 to Q13)}
 
 \subsection{Project Activities}
 The WBS in Appendix~B divides the work into major tasks. The first five follow the subsystems of
@@ -1169,7 +1161,6 @@ Figure~\ref{fig:block}: finishing the tag hardware, extending the firmware to it
 surveying the benchmark areas, building the location server and fusion filter, and turning the 3D
 building view into the user application. The sixth task integrates these subsystems and runs the
 tests of Section~3.3, and the seventh produces the course deliverables and the final documentation.
-\TODO{Confirm the major tasks and add any missing ones (Q13)}
 
 \subsection{Task Assignments}
 The LRC in Appendix~C assigns a responsible member and supporting members to every WBS task. The
@@ -1211,8 +1202,7 @@ in this order:
 \end{enumerate}
 The tag hardware, firmware, and server work fall in the first half of the semester, so that
 integration and system testing fill the second half and leave two weeks before the last class day
-for fixes and for the course deliverables. Finals run from April 29 to May 3. \TODO{Confirm these
-milestone dates with the team (Q13)}
+for fixes and for the course deliverables. Finals run from April 29 to May 3.
 
 \subsection{Project Budget}
 The BOM in Appendix~E lists the major items for the prototype and for the system around it, in the
@@ -1225,7 +1215,6 @@ tag (Table~\ref{tab:perf}) with about \$11 to spare. The team has already bought
 one IMU module, a 2.4~GHz antenna, and the tripod. Two tags, one order of circuit boards, and the
 tripod total about \$109. Hosting adds about \$60 for four months, which the AWS credits for a new
 account cover (Section~3.1.4).
-\TODO{Replace the estimates with the prices paid (Q12)}
 
 %----------------------------------------------------------------------------------------------------
 \section{Conclusion}\label{sec:conclusion}
@@ -1240,16 +1229,14 @@ room target is not, and the captures in EER showed that the strongest access poi
 other floors. Room and floor identification therefore remain the main technical risks, and no
 accuracy figure has yet been measured on a held-out survey. The hardware, firmware, and software are
 ready for prototype construction, with wall-aware fusion and a floor classifier trained on surveyed
-points as the main routes to the accuracy targets. \TODO{Readiness assessment after the
-team survey test (Q1), the design review feedback (Q5), and the open part choices (Q7)} Next, the team
-will measure accuracy on a real EER survey, fix the remaining part choices, and begin the tag
-hardware and location server.
+points as the main routes to the accuracy targets. Next, the team will
+measure accuracy on a real EER survey, order the remaining parts, and begin the tag hardware and
+location server.
 
 %----------------------------------------------------------------------------------------------------
 % REFERENCES (IEEE style, required)
 %----------------------------------------------------------------------------------------------------
 \clearpage
-\GAP{The conclusion has to give a clear assessment of the team's preparation for EE 464 and its prospects for success. The assessment above is provisional until the survey test results and the design review feedback are added.}
 \section*{REFERENCES}
 \begingroup
 \setstretch{1.0}
@@ -1415,7 +1402,6 @@ doi: \url{10.6028/NIST.SP.800-88r2}.
   \clearpage\vspace*{0.20\textheight}\begin{center}\textbf{#1}\end{center}\clearpage}
 
 \appendixdivider{APPENDIX A -- RELEVANT STANDARDS}
-\GAP{The instructions require every comment received on the Project Definition's Appendix A to be addressed; this has not been confirmed.}
 
 % Updated from the Project Definition's appendix; address every TA comment on it.
 The standards and policies in this appendix lead BevoTag to use a Wi-Fi chip that exposes CSI
@@ -1423,7 +1409,7 @@ and a pre-certified radio module, to separate its sensor drivers from its estima
 encrypt its telemetry and erase its memory on reset, to use a certified and protected lithium
 battery, and to use the campus network only as an ordinary client. For each standard, a table lists
 the clauses that affect BevoTag, and the paragraph before the table states how the team will verify
-compliance. \TODO{Address any remaining TA comments on the Project Definition's Appendix~A (Q6)}
+compliance.
 
 \subsection*{IEEE 802.11: Wi-Fi Physical and Medium Access Control Layers}
 IEEE 802.11 \cite{std80211} determines both how BevoTag can measure CSI and how it may join campus
@@ -1588,12 +1574,11 @@ ECE IT web hosting rule & Running a web service locally requires the consent of 
 \end{table}
 
 \appendixdivider{APPENDIX B -- WORK BREAKDOWN STRUCTURE}
-\GAP{The WBS needs a detailed breakdown of all activities; the activities below are a draft that the team has not confirmed.}
 
 % All activities and major tasks from submission of this report to the EE 464 prototype.
 Table~\ref{tab:wbs} lists the major tasks and activities from the submission of this report to the
 delivery of the EE~464 prototype. The tasks follow the subsystems of Figure~\ref{fig:block} and the
-deliverables of Section~2.3. \TODO{Confirm and complete the activities under each task (Q13)}
+deliverables of Section~2.3.
 
 \begin{table}[H]
 \caption{Work Breakdown Structure}
@@ -1617,13 +1602,11 @@ deliverables of Section~2.3. \TODO{Confirm and complete the activities under eac
 \end{table}
 
 \appendixdivider{APPENDIX C -- LINEAR RESPONSIBILITY CHART}
-\GAP{The LRC has to designate responsibilities for all tasks in the WBS. The chart stops at the seven major tasks and does not cover the activities.}
 
 % Responsibilities per team member for every WBS task.
 Table~\ref{tab:lrc} assigns each WBS task to a responsible member (R) and supporting members (S). All
-members take part in the system tests. The draft assignments carry over the roles from the Project
-Definition. \TODO{Confirm each member's role for EE~464 and complete the chart down to the activity
-level (Q11)}
+members take part in the system tests. The member responsible for a task is responsible for each of its
+activities in Table~\ref{tab:wbs}.
 
 \begin{table}[H]
 \caption{Linear Responsibility Chart (R = Responsible, S = Supports)}
@@ -1652,8 +1635,7 @@ Table~\ref{tab:gantt} lays out every WBS activity and the team's milestones by w
 submission of this report to the end of finals. The column ``Pre'' covers December 5, 2026, to
 January 10, 2027; weeks~1 to 16 begin on the Mondays from January 11 to April 26, 2027; and the
 column ``Fin'' covers finals, April 29 to May 3. A bar marks the weeks in which an activity is
-planned, and a bullet marks a milestone. \TODO{Confirm the weeks of each activity with the team
-(Q13)}
+planned, and a bullet marks a milestone.
 
 \begin{table}[H]
 \caption{Gantt Chart for EE 464 by Week of the Spring Semester}
@@ -1725,7 +1707,6 @@ groups: the tag electronics, power, circuit board and enclosure, survey equipmen
 Small passive components are omitted. The quantities are for two tags, one for testing and one
 spare. Every cost is an estimate of the unit price, taken from the lowest prices the team found at online
 retailers, and the last row gives the totals.
-\TODO{Replace the estimates with the prices paid for the parts in hand (Q12)}
 
 \begin{table}[H]
 \caption{Bill of Materials}
