@@ -24,11 +24,16 @@ Per scan:
     the points matching the longest leading part of it are kept (the output says how much).
     Only APs with a position take part, and every positioned AP (heard or not) counts as a
     possible "nearest AP".
+    The same region is also computed exactly: each "nearer to AP a than AP b" condition is a
+    half-plane bounded by their perpendicular bisector, so the region is a convex polygon (the
+    intersection of those half-planes, clipped to the plotting box). How much of the order is
+    "matched" comes from this exact polygon, so a sliver too thin for any particle still counts.
 
 Diagram (one per scan, replaced when the scan changes):
     blue dots = heard 5 GHz APs, red dots = heard 2.4 GHz APs (a router heard on both bands shows
     as a blue dot in a red ring), grey rings = positioned APs not heard, "n: rssi" labels = the
-    participating APs' rank, green dots = particles, green + = particle centroid,
+    participating APs' rank, green dots = particles, shaded green polygon = the exact region
+    satisfying the ranking, green + = particle centroid,
     black x = true scan location. x grows to the right, y grows downward (sheet coordinates).
     APs with no position in the AP list are not drawn.
 
@@ -258,21 +263,73 @@ def estimate_particles(rows, aps, n, use_24, samples, seed):
             ranked[r["key"]] = r["rssi"]
     ranked = list(ranked.items())[:n]
     est = {"ranked": ranked, "wanted": n, "matched": 0, "particles": np.empty((0, 2)),
-           "centroid": None, "bounds": (lo, hi)}
+           "centroid": None, "bounds": (lo, hi), "polygon": None, "area": 0.0}
     if not ranked:
         return est
 
+    target = [index[k] for k, _ in ranked]
+    best = 0  # longest leading part of the order with a non-empty exact region
+    for m in range(len(target), 0, -1):
+        poly = ranking_polygon(P, target, m, lo, hi)
+        if poly is not None:
+            best, est["polygon"], est["area"] = m, poly, polygon_area(poly)
+            break
+
     pts = np.random.default_rng(seed).uniform(lo, hi, size=(samples, 2))
     dist = np.linalg.norm(pts[:, None, :] - P[None, :, :], axis=2)
-    nearest = np.argsort(dist, axis=1)[:, :len(ranked)]
-    target = np.array([index[k] for k, _ in ranked])
-    score = np.cumprod(nearest == target, axis=1).sum(axis=1)
-    best = int(score.max())
+    nearest = np.argsort(dist, axis=1)[:, :len(target)]
+    score = np.cumprod(nearest == np.array(target), axis=1).sum(axis=1)
+    if not best:  # degenerate geometry (e.g. two APs at the same spot): fall back to the samples
+        best = int(score.max())
     if best:
-        est["particles"] = pts[score == best]
-        est["centroid"] = est["particles"].mean(axis=0)
+        est["particles"] = pts[score >= best]
+        if len(est["particles"]):
+            est["centroid"] = est["particles"].mean(axis=0)
+        elif est["polygon"] is not None:  # region too thin for any sample to land in
+            est["centroid"] = np.mean(est["polygon"], axis=0)
     est["matched"] = best
     return est
+
+
+def ranking_polygon(P, order, m, lo, hi):
+    """Exact region where the m nearest positioned APs are P[order[0]], ..., P[order[m-1]], in order.
+
+    That is d(A1) < d(A2) < ... < d(Am) < d(B) for every other positioned AP B. Each condition
+    d(a) < d(b) is the half-plane 2(b - a).p < |b|^2 - |a|^2, so the region is a convex polygon:
+    the box [lo, hi] clipped by each half-plane. Returns a list of (x, y) vertices, or None if empty.
+    """
+    poly = [(lo[0], lo[1]), (hi[0], lo[1]), (hi[0], hi[1]), (lo[0], hi[1])]
+    lead = list(order[:m])
+    pairs = [(lead[k], lead[k + 1]) for k in range(m - 1)]
+    pairs += [(lead[-1], j) for j in range(len(P)) if j not in lead]
+    for a, b in pairs:
+        (ax, ay), (bx, by) = P[a], P[b]
+        nx, ny = 2 * (bx - ax), 2 * (by - ay)
+        if abs(nx) + abs(ny) < 1e-9:
+            continue  # two APs at the same spot: no bisector to clip by
+        poly = clip_halfplane(poly, nx, ny, bx * bx + by * by - ax * ax - ay * ay)
+        if len(poly) < 3:
+            return None
+    return poly if polygon_area(poly) > 1e-6 else None
+
+
+def clip_halfplane(poly, nx, ny, c):
+    """Sutherland-Hodgman: clip a convex polygon to nx*x + ny*y <= c."""
+    out = []
+    for k, p in enumerate(poly):
+        q = poly[k - 1]
+        fp = nx * p[0] + ny * p[1] - c
+        fq = nx * q[0] + ny * q[1] - c
+        if (fp <= 0) != (fq <= 0):  # the edge q -> p crosses the line
+            t = fq / (fq - fp)
+            out.append((q[0] + t * (p[0] - q[0]), q[1] + t * (p[1] - q[1])))
+        if fp <= 0:
+            out.append(p)
+    return out
+
+
+def polygon_area(poly):
+    return abs(sum(poly[k - 1][0] * p[1] - p[0] * poly[k - 1][1] for k, p in enumerate(poly))) / 2
 
 
 # ---------------------------------------------------------------- rendering
@@ -366,7 +423,9 @@ def render(scans, i, aps, args, path):
                        f"({x:6.1f}, {y:6.1f}) ft   {info['name']}")
         got = len(est["ranked"])
         short = "" if got == est["wanted"] else f" (only {got} positioned AP{'s' if got != 1 else ''} heard)"
-        out.append(f"  Order matched: {est['matched']} / {got}{short}   Particles: {len(est['particles'])}")
+        region = f"   Region: {est['area']:.0f} sq ft" if est["polygon"] is not None else ""
+        out.append(f"  Order matched: {est['matched']} / {got}{short}   "
+                   f"Particles: {len(est['particles'])}{region}")
         if est["centroid"] is not None:
             cx, cy = est["centroid"]
             line = f"  Centroid: x = {cx:.2f} ft, y = {cy:.2f} ft"
@@ -468,6 +527,11 @@ def draw_diagram(ax, scans, i, aps, rows, est, args, path):
     unheard = [k for k, info in aps.items() if info.get("pos") and k not in heard_keys]
     if unheard:
         ax.scatter(*xy(unheard), s=40, facecolors="none", edgecolors="0.65", label="AP not heard", zorder=2)
+    if est is not None and est["polygon"] is not None:
+        from matplotlib.patches import Polygon
+        ax.add_patch(Polygon(est["polygon"], closed=True, facecolor=(0.2, 0.8, 0.2, 0.18),
+                             edgecolor="darkgreen", linewidth=1.5, zorder=0.5,
+                             label=f"ranking region ({est['area']:.0f} sq ft)"))
     if est is not None and len(est["particles"]):
         ax.scatter(est["particles"][:, 0], est["particles"][:, 1], s=5, c="limegreen", alpha=0.5,
                    linewidths=0, label=f"particles ({len(est['particles'])})", zorder=1)
