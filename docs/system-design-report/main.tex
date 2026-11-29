@@ -189,8 +189,7 @@ A successful BevoTag implementation will identify the room that contains a tagge
 targets from published Wi-Fi positioning results \cite{rssi} and its judgment of what makes a tracker
 useful, and it has kept every target of the Project Definition. Room identification is the governing
 target. RSSI fingerprinting already reaches 1 to 5~m under favorable conditions \cite{rssi}, so the
-5~m median error is only a ceiling, whereas the simulated estimator of Section~\ref{sec:rr-model}
-identified the room in only 49 to 72\% of trials. Table~\vref{tab:perf} lists these and the other
+5~m median error is only a ceiling. Table~\vref{tab:perf} lists these and the other
 performance targets.
 
 \begin{table}[!htb]
@@ -526,8 +525,7 @@ where $r_i$ is the query's RSSI from BSSID $i$, $r_{ij}$ is the survey RSSI at p
 missing from either side counts as $-100$~dBm. The matcher selects up to five nearest neighbors,
 votes for the floor, and averages the neighbors' positions on the winning floor.
 Equation~(\ref{eq:knn}) treats every BSSID equally, so it cannot tell that a wall separates two
-points with similar signals, a weakness that limits room identification
-(Section~\ref{sec:rr-model}).
+points with similar signals, a weakness that limits room identification.
 
 The design then fuses the Wi-Fi evidence with the IMU data, using one filter for orientation and
 another for position. On the tag, a Mahony complementary filter in quaternion form \cite{mahony}
@@ -590,22 +588,21 @@ server, the building geometry, and the user's tag selection and map controls; it
 map display and, over USB-C, configuration commands to a tag.
 
 The application will grow from the 3D building view of Signal Studio. That view contains 3D models of EER, ECJ, and the Aerospace Engineering Building (ASE),
-reconstructed from campus floor plans, and it already shows survey points, an RSSI heatmap, and a
-$k$-NN position estimate as a marker on the estimated floor (Section~\ref{sec:rr-model}). In EE~464,
+reconstructed from campus floor plans, and it already shows survey points and a
+$k$-NN position estimate as a marker on the estimated floor. In EE~464,
 the team will add the functions that Table~\ref{tab:ui} requires: a list of up to five tags, a
 marker that updates within 1~s of each new estimate, the time of the estimate, the battery level,
 and the online or offline state.
 
 The team chose a web application over a native phone application because it runs on laptops and
-phones without an app store and reuses a 3D model that the team has already built and tested. 
+phones without an app store and reuses a 3D model that the team has already built. 
 
 \subsection{Risk Reduction}\label{sec:risk}
 % Owner names stay in these comments only; the report text is third person.
 This semester's laboratory work tested the risks most likely to stop the prototype: whether the
 ESP32 hears enough campus APs consistently, whether an antenna change reduces the effect of the tag's
 heading, whether the team can identify and place campus APs, whether survey logs can be parsed and
-displayed reliably, whether the strongest APs reveal the tag's room and floor, and whether a browser
-can show a position on the correct floor of a real building. The team ran first versions of the two
+displayed reliably, and whether the strongest APs reveal the tag's room and floor. The team ran first versions of the two
 shared experiments in its risk reduction plan, whose full protocols remain to be run. Each member
 also completed one individual activity, and the team combined the results of those activities in a
 first positioning test on recorded scans.
@@ -798,72 +795,6 @@ they are a first check, not an accuracy measurement. They still support two desi
     point tested, although not yet in EER's open central area.
 \end{enumerate}
 
-\subsubsection{3D Building Model and Signal Map}\label{sec:rr-model}
-% Owner: Li Shi. Web app 3D model and signal map. Source: docs/individual-risk-reduction/li-shi.md.
-In the last activity, the team tested two risks at once: whether a browser application can show real
-campus buildings in 3D with Wi-Fi data and a position estimate on the correct floor, and whether
-survey logs can be imported, matched against new scans, and displayed without manual work. To test
-both, the team built the 3D building view of Signal Studio, shown in Figure~\vref{fig:model}.
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=\linewidth]{figures/app-3d-eer-level2.png}
-\caption{3D Building View of Signal Studio Showing EER Level 2 with Two Imported Survey Points}
-\label{fig:model}
-\end{figure}
-
-The view contains 3D models of three buildings reconstructed from the campus floor-plan drawings:
-EER with 9 levels (the basement and Levels~1 to 8), ECJ with 15, and ASE with 7. It imports collector
-logs, draws survey points and an RSSI heatmap, and runs the $k$-NN estimator of
-Equation~(\ref{eq:knn}). Because real survey data covered only a few points, the team
-also built a simulation that places one AP at the center of every room and predicts RSSI with a
-log-distance path-loss model, with a loss of 5~dB for each wall and 15~dB for each floor.
-
-The team verified the view with automated tests, a check of the files that it exports in the Industry Foundation Classes (IFC4) format, browser checks that included a 390-pixel phone-width layout, a comparison of
-ECJ's floor heights with its 2013 record drawings, and a held-out accuracy test on simulated data.
-For the held-out test, the simulation produced a survey of EER Levels~1 to 3 on a 10~ft
-(3.0~m) grid, 1,452 points in all. The team then generated 300 test scans at random positions inside
-Level~2 rooms, off the grid, added Gaussian noise to each RSSI value, and ran each scan through the
-estimator. The test covered one AP in every room with 4~dB of noise, APs only in the largest 20\% of rooms
-with 4~dB of noise, and those sparse APs with 8~dB of noise.
-Table~\vref{tab:model} gives the results of these checks and of the held-out test.
-
-\begin{table}[!htb]
-\caption{Verification Results for the 3D Building Model and Signal Map}
-\label{tab:model}
-\centering
-\begin{spectable}
-\begin{tabularx}{\linewidth}{@{}L{2.1in} Y@{}}
-\toprule
-\textbf{Check} & \textbf{Result} \\
-\midrule
-Automated tests (November 19) & 80 of 80 JavaScript tests and 19 of 19 Python tests pass \\ \addlinespace
-IFC4 export & 1,906 solids with no schema or solid errors; largest relative volume error $2.7 \times 10^{-10}$ \\ \addlinespace
-Browser checks & No console errors; no horizontal overflow at 390 pixels \\ \addlinespace
-ECJ floor heights & 11 of 15 levels documented, 1 estimated, 3 unknown \\ \addlinespace
-End-to-end pipeline & Survey log, heatmap, estimate, and 3D marker work on synthetic data \\ \addlinespace
-Floor identification, simulated & 100\% in all three cases (300 scans each) \\ \addlinespace
-Median position error, simulated & 1.5~m (AP in every room, 4~dB); 1.8~m (sparse, 4~dB); 2.3~m (sparse, 8~dB) \\ \addlinespace
-Room hit rate, simulated & 72\% (AP in every room, 4~dB); 62\% (sparse, 4~dB); 49\% (sparse, 8~dB) \\
-\bottomrule
-\end{tabularx}
-\end{spectable}
-\end{table}
-
-These results reduce two risks and sharpen a third. The user-interface risk is reduced, because a
-working 3D map already shows signals and a position on the correct floor of real campus buildings.
-The data-pipeline risk is also reduced, because the log format, import, matching, and display are
-built and tested. The third risk is room
-identification. In simulation, the estimator found the floor every time and met the 5~m median-error
-target with margin, but it identified the room in only 49 to 72\% of trials, far short of the 90\%
-target. Room identification, not distance
-error, is therefore the hard goal, which agrees with the prior-art finding that floor-plan
-constraints improve fingerprinting \cite{evennou} and supports a wall-aware fusion filter.
-
-The test also has clear limits. The simulation's path-loss values are uncalibrated assumptions, and
-the simulated 15~dB floor loss may explain the perfect floor result, which conflicts with the real
-captures of Section~\ref{sec:rr-collect}. Walls also do not yet constrain the estimate.
-
 \subsection{Test Plan}\label{sec:testplan}
 The team will verify each block of Figure~\ref{fig:block} and then the complete system against the
 specifications in Section~\ref{sec:specs}. Table~\vref{tab:subtests} lists the key test for each
@@ -978,10 +909,9 @@ account cover (Section~\ref{sec:server}).
 This report presented the design of BevoTag, a campus tag that locates a misplaced item by matching
 its Wi-Fi measurements against a building survey and fusing them with motion data, and the team's
 plan to build it in EE~464. Laboratory work this semester showed that the tag hears many campus
-access points with stable signals and that a working 3D map already displays survey data and a
-position estimate. It also showed that room and floor identification are the main technical risks,
-which the design addresses with wall-aware fusion and fingerprint matching. With working firmware,
-survey tools, and a tested map, the team is prepared for EE~464 and expects to deliver a working
+access points with stable signals. It also showed that room and floor identification are the main technical risks,
+which the design addresses with wall-aware fusion and fingerprint matching. With working firmware and
+survey tools, the team is prepared for EE~464 and expects to deliver a working
 prototype, although the room-identification target is not yet assured. Next, the team will measure
 accuracy on a real EER survey, order the remaining parts, and begin the tag hardware and location
 server.
