@@ -322,7 +322,7 @@ Application platform & Devices that run the application & Current desktop and mo
 \end{table}
 
 \subsection{Deliverables}
-At the end of EE~464, the team will deliver to Dr.\ Vikalo an integrated prototype that estimates
+At the end of EE~464, the second-semester senior design course, the team will deliver to Dr.\ Vikalo an integrated prototype that estimates
 and displays the location of a tagged item within the surveyed campus areas, together with the data
 and documentation needed to extend it. The delivery will consist of six items:
 \begin{enumerate}
@@ -388,7 +388,7 @@ whether anything is missing from the chain, for example a separate survey collec
 
 \subsubsection{Tag Hardware}
 The tag hardware senses Wi-Fi signals and motion and powers itself for at least a day. It combines a
-Wi-Fi microcontroller from the ESP32 family, an external 2.4~GHz omnidirectional antenna, an IMU, a
+Wi-Fi microcontroller from the ESP32 family, an external omnidirectional antenna, an IMU, a
 rechargeable lithium battery with a protection circuit, and a USB-C port for charging and
 configuration. Its inputs are campus Wi-Fi signals, motion, and 5~V charging power; its outputs are
 raw radio and sensor data to the firmware running on the same microcontroller.
@@ -437,9 +437,10 @@ average current while it is stationary and reports once a minute. The required c
   C \geq k \, (24~\mathrm{h}) \, I_{\mathrm{avg}}
   \label{eq:cap}
 \end{equation}
-where $k > 1$ is a margin for battery aging and temperature. Equations~(\ref{eq:iavg}) and
-(\ref{eq:cap}) show that the stationary current dominates whenever the tag spends most of the day
-still, so the firmware's sleep behavior matters more than its peak current. \TODO{Measured $I_m$ and
+where $k > 1$ is a margin for battery aging and temperature. Because the tag is still for
+90\% of the day, the stationary term of Equation~(\ref{eq:iavg}) exceeds the moving term whenever
+$I_s$ is more than one-ninth of $I_m$, so the current between reports can matter as much as the
+current during a report. \TODO{Measured $I_m$ and
 $I_s$ on the prototype, the chosen margin $k$, and the resulting capacity (not covered by Q1--Q15;
 add to Q7)} \TODO{Battery chemistry and capacity (Q7)} The cell will be certified to International
 Electrotechnical Commission (IEC) standard 62133-2 \cite{iec62133}, and the board will add charge, overcurrent, and short-circuit protection (Appendix~A).
@@ -472,7 +473,7 @@ In EE~464, the firmware will add a tracking mode with five functions:
   \item Sleep between reports to meet the battery target.
 \end{enumerate}
 
-Several design choices follow from the standards and from the team's data. Following IEEE 1451.0
+Several design choices follow from the standards and from the team's data. Following Institute of Electrical and Electronics Engineers (IEEE) standard 1451.0
 \cite{std1451}, a hardware abstraction layer will separate the IMU and Wi-Fi drivers from the
 estimation code, so either sensor can change without rewriting the rest. The filter in function~2
 protects bystanders: in the team's captures, frames from phones and laptops with randomized
@@ -504,8 +505,9 @@ comma-separated values (CSV) log. The application imports these logs, discards u
 rows, removes duplicate imports, and averages repeated scans at each point into a fingerprint: the
 building, floor, horizontal position, heading, time, and the mean RSSI of each BSSID heard, with CSI
 amplitudes kept where captured. UT information technology (IT) staff also supplied the list of campus
-APs, 300 in EER and 103 in Ernest Cockrell Jr.\ Hall (ECJ). Because each AP's name includes the room
-where it is installed, the database can map every BSSID to a building, floor, and room.
+APs, 301 in EER and 104 in Ernest Cockrell Jr.\ Hall (ECJ). Because most AP names include the room
+where the AP is installed, the database can map the BSSIDs of those APs to a building, floor, and
+room; 22 EER APs have no room in their names (Section~3.2.3).
 
 The survey method follows the two-phase fingerprinting that Bahl and Padmanabhan established
 \cite{radar}, which needs no new infrastructure. After the prior-art search, the team revised the
@@ -661,8 +663,10 @@ Median position error (target $<5$~m) & Not yet measured on a held-out survey; 7
 \end{spectable}
 \end{table}
 
-These results reduce one risk and expose another. The logger hears far more than the three APs that
-Table~\ref{tab:env} requires, and an RSSI that varies by about 1~dB at a fixed point is small compared
+These results reduce one risk and expose another. The logger hears many more radios than the three
+APs that Table~\ref{tab:env} requires, but that requirement counts only APs above $-80$~dBm: at the
+2.813 corridor point, three campus APs exceeded that level ($-73$, $-74$, and $-79$~dBm), which meets
+the requirement without margin. An RSSI that varies by about 1~dB at a fixed point is small compared
 with the change between rooms, so fingerprinting is feasible in EER. CSI arrived at only 7 to
 18~frames per second from campus APs, far below the roughly 600~frames per second that an ESP32
 captured from a transmitter it was connected to \cite{esp32tool}, which confirms that CSI will be
@@ -690,10 +694,14 @@ EE~464 survey.
 % Owner: Ethan Chua. Firmware that locates a router by logging the strongest signal strength.
 This activity tested the simplest way to locate a tag from known routers: assume that the strongest
 APs are the nearest ones. The logger firmware was updated to stream every scan with each AP's
-address, RSSI, network name, and channel, and an analysis script ranks each scan in three ways. The
-five strongest physical APs each vote for the floor written in their names; each room is scored by the
-strongest AP heard in it; and a particle estimate keeps the candidate points whose nearest positioned
-APs appear in the same order as the strongest ones heard. Because one AP broadcasts several network
+address, RSSI, network name, and channel, and an analysis script ranks each scan in three ways:
+\begin{enumerate}
+  \item The five strongest physical APs each vote for the floor written in their names.
+  \item Each room is scored by the strongest AP heard in it.
+  \item A particle estimate keeps the candidate points whose nearest positioned APs appear in the
+    same order as the strongest ones heard.
+\end{enumerate}
+Because one AP broadcasts several network
 names, each on its own BSSID, the script first groups BSSIDs into physical APs by their first 11 hex
 digits.
 
@@ -766,9 +774,10 @@ list, grouping BSSIDs that share their first five address bytes into one AP. Of 
 69 belonged to 23 listed APs, and the rest were phone hotspots, printers, and other networks that do
 not belong to the campus. Each listed AP therefore appears as about three BSSIDs, so the fingerprint
 database can store one entry per physical AP. From Level~2, the logger heard 19 floor-labeled APs on
-five floors and four APs with no floor in their names. Twenty-three campus APs is well above the three
-that Table~\ref{tab:env} requires, so fingerprinting has enough signals, but most of the APs heard are
-on other floors, which again shows that the floor must be inferred from the whole fingerprint.
+five floors and four APs with no floor in their names. Twenty-three campus APs across three survey
+positions exceeds the three that Table~\ref{tab:env} requires, although that requirement counts only
+APs above $-80$~dBm (Section~3.2.1). Most of the APs heard are on other floors, which again shows that
+the floor has to be inferred from the whole fingerprint.
 \TODO{How the list was obtained and checked (Q3)}
 
 \subsubsection{Preliminary Access Point Locations}
@@ -784,7 +793,8 @@ AP.
 The activity located 299 of the 301 EER APs, covering 167 rooms on eight floors, and 57 of those rooms
 have two or more APs. Two listed APs could not be found. In rooms 1.504 and 1.516, only one of the
 listed APs in each room could be heard from the floor, so the others may be disabled or mounted above
-the ceiling; this agrees with the missing 1.512 AP in Section~3.2.2. Because each position was
+the ceiling. Section~3.2.2 found a similar gap in room 1.512, whose listed AP never appeared in a
+scan. Because each position was
 measured directly under the AP, its error is set by how accurately the operator marked the point on
 the plan, not by an estimation method, so no error distance was computed.
 
@@ -889,8 +899,8 @@ The test also has clear limits. The simulation's path-loss values are uncalibrat
 the numbers show the method's behavior, not field performance. The simulated 15~dB floor loss may also
 explain the perfect floor result, which conflicts with the real captures of Section~3.2.1, where APs
 on other floors were among the strongest. The real captures imported so far cover only two survey
-points, too few to measure accuracy. Floor heights for all of EER and ASE, 19 of the 31 levels, are
-unknown, so vertical placement in the model is schematic. Walls do not yet constrain the estimate, so
+points, too few to measure accuracy. Floor heights are unknown for 19 of the 31 levels (all of EER
+and ASE, and three levels of ECJ), so vertical placement in the model is schematic. Walls do not yet constrain the estimate, so
 it can land on the wrong side of a wall, and the browser-to-logger loop has not been tested on a
 physical board. The next step is to measure the room hit rate and position error on a real EER Level~2
 survey with held-out points.
@@ -974,10 +984,11 @@ tests of Section~3.3, and the seventh produces the course deliverables and the f
 
 \subsection{Task Assignments}
 The LRC in Appendix~C assigns a responsible member and supporting members to every WBS task. The
-draft keeps this semester's division of labor: the embedded hardware and firmware sub-team, Esteban
-Martinez and Li Shi, owns the tag; the localization and application software sub-team, Andrew Yin and
-Abhirit Das, owns the survey processing, server, and application; and Ethan Chua, the Project Lead,
-owns the fusion filter, integration, and system testing. Each member leads at least one major task
+draft carries over the roles from the Project Definition. In the embedded hardware and firmware
+sub-team, Esteban Martinez is responsible for the tag hardware and Li Shi for the firmware. In the
+localization and application software sub-team, Andrew Yin is responsible for the survey and database
+and Abhirit Das for the user application. Ethan Chua, the Project Lead, is responsible for the
+location server and fusion filter and for integration and system testing. Each member leads at least one major task
 and supports others, which spreads the workload evenly and matches each member's coursework and
 experience. \TODO{Each member's preferred role for EE~464, and whether the team keeps this split
 (Q11)}
@@ -1007,11 +1018,14 @@ and server hosting. \TODO{Prices of parts already bought, parts still to order, 
 This report presented the design of BevoTag, a campus tag that locates a misplaced item by matching
 its Wi-Fi measurements against a building survey and fusing them with motion data, and the team's
 plan to build it in EE~464. Laboratory work this semester showed that the tag hears many campus
-access points with stable signals, that an external antenna reduces the effect of the tag's heading,
-and that a working 3D map already shows a position on the correct floor. Simulation showed that the
-median error target is within reach but that identifying the room, and in open areas the floor,
-remains the main technical risk. The team is therefore ready to build the prototype, with wall-aware
-fusion as the main route to the room-identification target. \TODO{Readiness assessment after the
+access points with stable signals and that a working 3D map already displays survey data and a
+position estimate; a preliminary comparison also suggests that an external antenna reduces the effect
+of the tag's heading. Simulation showed that the median error target is within reach but that the
+room target is not, and the captures in EER showed that the strongest access points are often on
+other floors. Room and floor identification therefore remain the main technical risks, and no
+accuracy figure has yet been measured on a held-out survey. The hardware, firmware, and software are
+ready for prototype construction, with wall-aware fusion and a floor classifier trained on surveyed
+points as the main routes to the accuracy targets. \TODO{Readiness assessment after the
 team survey test (Q1), the design review feedback (Q5), and the open part choices (Q7)} Next, the team
 will measure accuracy on a real EER survey, fix the remaining part choices, and begin the tag
 hardware and location server.
@@ -1057,9 +1071,9 @@ O. J. Woodman, ``An introduction to inertial navigation,'' Comput. Lab., Univ. C
 Cambridge, U.K., Tech. Rep. UCAM-CL-TR-696, Aug. 2007, doi: \url{10.48456/tr-696}.
 
 \bibitem{espcsi}
-Espressif Systems. (2026). \emph{ESP-IDF Programming Guide (ESP32-S3): Wi-Fi Vendor Features}
+Espressif Systems. (2026). \emph{ESP-IDF Programming Guide (ESP32-C5): Wi-Fi Vendor Features}
 [Online]. Available:
-\url{https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-guides/wifi-driver/wifi-vendor-features.html}.
+\url{https://docs.espressif.com/projects/esp-idf/en/stable/esp32c5/api-guides/wifi-driver/wifi-vendor-features.html}.
 
 \bibitem{yangcsi}
 Z. Yang \emph{et al.}, ``From RSSI to CSI: Indoor localization via channel response,''
@@ -1230,6 +1244,7 @@ certification testing.
 \midrule
 \S15.109 (unintentional radiators) & Radiated emission limits for Class B digital devices & Processor clocks, sensor buses, and power conversion need careful layout and decoupling \\
 \S15.247(b) (intentional radiators) & Conducted output power of at most 1~W (30~dBm) in the 2400--2483.5~MHz band, with antenna gain up to 6~dBi & Use a pre-certified Wi-Fi module whose output stays within this limit \\
+\S15.407 (unlicensed national information infrastructure devices) & Lower power limits in the 5~GHz bands, as low as 250~mW for a client device, with dynamic frequency selection required in parts of the band & The ESP32-C5 also uses 5~GHz, so the module's certification has to cover this section; the tag operates only as a client \\
 \S15.205, \S15.209, and \S15.247(d) (restricted bands) & Limits on harmonics, band-edge, and spurious emissions & Rely on the certified module's filtering and follow its antenna layout rules \\
 \S15.19 and \S15.212 (labeling) & Part 15 compliance statement and a ``Contains FCC ID'' label for a modular radio & Enclosure carries the compliance statement and the module's FCC identifier \\
 \S15.21 (information to user) & Warning that unapproved changes void the user's authority to operate & Documentation includes the required warning \\
@@ -1359,7 +1374,7 @@ deliverables of Section~2.3. \TODO{Confirm and complete the activities under eac
 \toprule
 \textbf{ID} & \textbf{Major Task} & \textbf{Activities} \\
 \midrule
-1 & Tag hardware & 1.1 Select final ESP32 variant, IMU, and battery; 1.2 measure current and size the battery; 1.3 design and order the circuit board, if any; 1.4 build the enclosure; 1.5 bench-test charging and protection \\ \addlinespace
+1 & Tag hardware & 1.1 Confirm the ESP32-C5 and LSM9DS1 and select the battery; 1.2 measure current and size the battery; 1.3 design and order the circuit board, if any; 1.4 build the enclosure; 1.5 bench-test charging and protection \\ \addlinespace
 2 & Tag firmware & 2.1 Add IMU sampling and timestamps; 2.2 add the AP-only frame filter; 2.3 add utexas-iot association and TLS telemetry; 2.4 add sleep and batching; 2.5 add secure boot and factory reset \\ \addlinespace
 3 & Survey and database & 3.1 Survey EER Level~2 in four directions at three times of day; 3.2 extend the survey to further floors; 3.3 build the fingerprint database and AP map; 3.4 add outlier rejection and updating \\ \addlinespace
 4 & Location server and fusion & 4.1 Deploy the cloud server; 4.2 receive and store telemetry; 4.3 port the $k$-NN matcher; 4.4 compare the EKF and particle filter on logged walks; 4.5 integrate the chosen filter \\ \addlinespace
@@ -1439,8 +1454,8 @@ Final report due & \multicolumn{18}{l}{\TODO{date (Q10)}} \\
 
 \appendixdivider{APPENDIX E -- BILL OF MATERIALS}
 % Major items only: description, quantity, performance criteria (part numbers if known).
-Table~\ref{tab:bom} lists the major items that contribute to the cost of the prototype, in four
-groups: the tag electronics, power, circuit board and enclosure, and survey equipment and hosting.
+Table~\ref{tab:bom} lists the major items that contribute to the cost of the prototype, in five
+groups: the tag electronics, power, circuit board and enclosure, survey equipment, and hosting.
 Small passive components are omitted. \TODO{Quantities, part numbers, unit prices, and purchase
 status for every row, and the total (Q12)}
 
