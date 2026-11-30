@@ -168,7 +168,7 @@ Existing tracking methods fall short of this need in three ways:
     typically errs by 1 to 5~m \cite{rssi}, enough to report the wrong room.
 \end{enumerate}
 
-BevoTag answers these three limitations in the same order. First, it uses the campus Wi-Fi network,
+BevoTag answers these three limitations. First, it uses the campus Wi-Fi network,
 whose access points (APs) already cover the inside of every building. Second, the tag measures and
 reports its own signals over that network, so no passing phone is needed. Third, it improves on signal strength alone by fusing Wi-Fi position fixes with the building's
 floor plans and with an inertial measurement unit (IMU), a motion sensor that tracks the tag
@@ -180,7 +180,7 @@ error in one comparison \cite{deepfi}.
 
 The project covers a working prototype tested in surveyed areas, starting with the Engineering
 Education and Research Center (EER). It excludes cellular connectivity, a campus-wide survey,
-mass-production tooling, and the tracking of people.
+and mass-production tooling.
 
 \subsection{Specifications}\label{sec:specs}
 A successful BevoTag implementation will identify the room that contains a tagged item in more than
@@ -602,8 +602,7 @@ phones without an app store and reuses a 3D model that the team has already buil
 This semester's experiments tested the risks most likely to stop the prototype: whether the
 ESP32 hears enough campus APs consistently, whether an antenna change reduces the effect of the tag's
 heading, whether the team can identify and place campus APs, whether survey logs can be parsed and
-displayed reliably, and whether the strongest APs reveal the tag's room and floor. The team ran first versions of the two
-shared experiments in its risk reduction plan, whose full protocols remain to be run. Each member
+displayed reliably, and whether the strongest APs reveal the tag's room and floor. Each member
 also completed one individual activity, and the team combined the results of those activities in a
 first positioning test on recorded scans.
 
