@@ -119,17 +119,17 @@ Wi-Fi Fingerprinting and Motion Sensing \\
 % Two paragraphs (writing guide): purpose and context, then a summary of the document.
 % No numbers, acronyms, or citations here.
 This System Design Report presents the design that the BevoTag team will build in the second
-semester of Senior Design and the plan for building it. BevoTag is a small, battery-powered tag that
-helps students, faculty, and staff find a misplaced laptop, bag, or piece of shared equipment on the
+semester of Senior Design, and the plan for building it. BevoTag is a small, battery-powered tag that
+helps students, faculty, and staff find misplaced items on the
 University of Texas at Austin campus, including inside buildings, where satellite positioning fails
 and consumer tags depend on passing phones. Earlier this semester, the team defined the problem and
 its success criteria, reviewed published research and patents, and presented a preliminary design
-and laboratory results at an oral design review.
+and experimental results at an oral design review.
 
 The report first restates the design problem, the specifications that a successful design will
 meet, and the deliverables. It then describes the system as a chain of subsystems, from the tag's
 hardware and firmware through a building survey and a location server to the user's map, and
-explains why the team chose each one. Next, it reports the laboratory experiments that reduced the
+explains why the team chose each one. Next, it reports the experiments that reduced the
 project's largest risks and the tests that will verify the system. The report closes with the
 team's activities, task assignments, schedule, and budget for the coming semester and with an
 assessment of the team's readiness to build the prototype.
@@ -157,7 +157,7 @@ Existing tracking methods fall short of this need in three ways:
 \begin{enumerate}
   \item \textbf{Satellite positioning fails indoors.} Global Navigation Satellite Systems (GNSS),
     including the Global Positioning System (GPS), compute position from faint satellite signals \cite{gps} that do not penetrate buildings well
-    \cite{hechan}, and between tall buildings, one experiment measured root-mean-square errors
+    \cite{hechan}. Between tall buildings, one experiment measured root-mean-square errors
     greater than 9~m \cite{yoder}.
   \item \textbf{Consumer tags depend on other people's phones.} The Apple AirTag and the Samsung
     Galaxy SmartTag2 broadcast a short-range Bluetooth signal that only nearby phones from the same
@@ -599,7 +599,7 @@ phones without an app store and reuses a 3D model that the team has already buil
 
 \subsection{Risk Reduction}\label{sec:risk}
 % Owner names stay in these comments only; the report text is third person.
-This semester's laboratory work tested the risks most likely to stop the prototype: whether the
+This semester's experiments tested the risks most likely to stop the prototype: whether the
 ESP32 hears enough campus APs consistently, whether an antenna change reduces the effect of the tag's
 heading, whether the team can identify and place campus APs, whether survey logs can be parsed and
 displayed reliably, and whether the strongest APs reveal the tag's room and floor. The team ran first versions of the two
@@ -908,7 +908,7 @@ account cover (Section~\ref{sec:server}).
 %----------------------------------------------------------------------------------------------------
 This report presented the design of BevoTag, a campus tag that locates a misplaced item by matching
 its Wi-Fi measurements against a building survey and fusing them with motion data, and the team's
-plan to build it in EE~464. Laboratory work this semester showed that the tag hears many campus
+plan to build it in EE~464. Experiments this semester showed that the tag hears many campus
 access points with stable signals. It also showed that room and floor identification are the main technical risks,
 which the design addresses with wall-aware fusion and fingerprint matching. With working firmware and
 survey tools, the team is prepared for EE~464 and expects to deliver a working
