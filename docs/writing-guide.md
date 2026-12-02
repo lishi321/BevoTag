@@ -10,6 +10,8 @@ any resubmission). It combines three sources:
    - Prior Art Report: 8 inline comments in `docs/prior-art/annotated-main.pdf` and her Canvas
      summary (Nov 16, 2026). The rubric marks are in an `SP11.docx` on Canvas, which this guide has
      not seen yet.
+   - System Design Report draft: her comments at a review meeting with the team (notes shared
+     Dec 2, 2026). See [How the System Design Report draft was reviewed](#how-the-system-design-report-draft-was-reviewed).
 2. **The course rules**: the ECE Writing Style Guide and the memo-style report template in
    `docs/prior-art/resources/`.
 3. **What worked** when revising the Prior Art Report against all of the above.
@@ -62,9 +64,35 @@ gets her closest reading.**
 **Flagged on both reports:** flow between ideas, and weird or confusing phrasing. Treat these as her
 top two concerns.
 
+## How the System Design Report draft was reviewed
+
+Her summary: the report is "in good shape, but some changes still needed." She read the 47-page
+draft of Nov 30 (commit `00d4c52`). Her comments were mostly about **length, layout, and graphics**,
+not content. Flow came up for the third report in a row.
+
+| Where | Her comment | Rule |
+|---|---|---|
+| Whole report | Too many pages; should be **about 40 pages** in total. Ensure no repetition. | [Length](#7-length) |
+| Introduction, and in general | Reduce verbosity | [Introduction](#introduction-ta-guide), [Length](#7-length) |
+| Pages 2 to 3 (Design Problem) | Reconsider structure to reduce length. "Flow should be better. Limitations should be in a paragraph." | [Lists vs. paragraphs](#numbered-lists-ta-guide-25) |
+| Pages 8 and 9 (Tag Hardware, Tag Firmware) | Combine short paragraphs | [Paragraph length](#paragraph-length-ta) |
+| Page 11 | Line spacing looks weird and sparse | [Page fill](#page-fill-and-white-space-ta) |
+| Figure 1 (block diagram) | "Fingerprints" should not be hyphenated | [Figures](#figures-and-tables-ta-guide-24) |
+| Figure 2 (tripod photo) | Too much in the background, and taken from too far away | [Photos](#photos-ta) |
+| Figure 3 (analysis plot) | Hard to read; she did not understand the numbers or the way they were presented. Maybe make it bigger. | [Plots](#plots-and-diagrams-ta) |
+| Figure captions | Captions can explain a diagram in depth, but if one does, **all** must | [Captions](#captions-ta) |
+| Table 5 | Caption needs to be more descriptive | [Captions](#captions-ta) |
+| Table 4 cited after Table 5 | A reference to a table many pages back is confusing | [Figures](#figures-and-tables-ta-guide-24) |
+| Tables | Keep font size consistent across tables | [Figures](#figures-and-tables-ta-guide-24) |
+| Appendix tables | Remove the section signs (§) | [Figures](#figures-and-tables-ta-guide-24) |
+| In-text citations | Citation order should not jump around (for example, [6] then [23]) | [In-text citations](#in-text-citations-ta-guide-31) |
+| Reference list | Make sure the spacing is correct | [Reference list](#reference-list-ta-guide-32-appendix-a) |
+| Wording | "Use a better word than 'heard'" (for APs a radio receives) | [Word choice](#word-choice-ta) |
+| Punctuation | "No comma needed" (location not recorded in the notes) | [Formal tone](#formal-tone-ta-guide) |
+
 ---
 
-## The 16 rules that matter most
+## The 21 rules that matter most
 
 1. **No first person.** Never use *we*, *our*, or *us*, even in the subject line. **[TA]**
 2. **Do not use "must."** Say what the design *will* do, or what a successful design achieves. **[TA]**
@@ -79,7 +107,9 @@ top two concerns.
 9. **Back every claim** with a citation, and do not invent categories ("the three existing
    approaches") that no source supports. **[TA]**
 10. **Be literally precise** about what the device does. **[TA]**
-11. **Use a numbered list** whenever the text announces a count ("four changes," "five measures"). **[TA]**
+11. **Use a numbered list** for steps, measures, functions, or decisions when the text announces a
+    count ("four changes," "five measures"). **But write a short set of problems or limitations as a
+    paragraph** ("First, … Second, … Third, …") so the argument flows. **[TA]**
 12. **Place each figure or table right after the paragraph that introduces it**, and do not crowd
     tables. **[TA]** **[Guide]**
 13. **Map every problem to its solution.** If a paragraph lists three limitations, the "therefore"
@@ -89,6 +119,16 @@ top two concerns.
 15. **Signal examples** with "for example" or "such as," so a scenario is not read as a claim. **[TA]**
 16. **Keep publication details out of the text.** Journal names, venues, and author lists belong in
     the reference list. **[TA]**
+17. **Stay near the page target.** The System Design Report should be about 40 pages in total,
+    references and appendixes included. Cut repetition and wordiness before content. **[TA]**
+18. **No short, choppy paragraphs.** Merge a paragraph of two or three lines into a neighbor on the
+    same topic. **[TA]**
+19. **Make every graphic readable on its own.** Crop photos to the subject, explain every number in
+    a plot, and make figures large enough to read. **[TA]**
+20. **Treat all captions alike.** If one figure caption explains its diagram, every figure caption
+    does, in the same form. Table titles say what the table measures. **[TA]**
+21. **Cite in order.** Do not re-cite an early source deep in the report unless the point needs it,
+    so the numbers a reader meets mostly increase. **[TA]**
 
 ---
 
@@ -131,6 +171,22 @@ She flagged "must" ("We discussed in WC about 'must' usage here"). It reads as c
 - Spell out numbers up to ten; use numerals above ten and with units (5 m, 10 s). **[Guide 4.3]**
 - Tense: past for what the team did, future for what it will do, present for facts and for what
   the document says. **[Guide 4.4]**
+- Do not add commas she does not need. On the System Design Report draft she marked one as "No
+  comma needed." A likely example from page 1: "presents the design that the team will build**,**
+  and the plan for building it." Do not put a comma before "and" when it joins two objects rather
+  than two clauses. **[TA]**
+
+### Word choice [TA]
+She asked for "a better word than 'heard'" for Wi-Fi signals that a radio receives. People hear;
+radios **detect** or **receive**.
+
+| Instead of | Write |
+|---|---|
+| APs heard per scan | APs detected per scan |
+| The logger hears many radios | The logger detects many radios |
+| Heard from Level 2 | Detected from Level 2 |
+
+Watch for other words that make a device sound human (*sees*, *knows*, *wants*, *listens*).
 
 ---
 
@@ -208,9 +264,32 @@ had three paragraphs.
   - "Each study above tested one system in a space of the authors' choosing. In contrast…"
 - One idea per paragraph (paragraph unity).
 - Vary sentence length. Avoid long chains of clauses joined by "and" and ", so."
-- She flagged flow on **both** reports ("ideas did not flow" on the Project Definition; "logical flow
-  and cohesion issue" on the Prior Art Report). Read each section aloud and check that every
-  sentence follows from the one before it.
+- She flagged flow on **all three** reports ("ideas did not flow" on the Project Definition; "logical
+  flow and cohesion issue" on the Prior Art Report; "flow should be better" on the System Design
+  Report draft). Read each section aloud and check that every sentence follows from the one before
+  it.
+
+### Paragraph length [TA]
+On the System Design Report draft she asked to "combine short paragraphs" on the hardware and
+firmware pages, where several paragraphs were two to four lines long.
+- A paragraph of two or three lines is almost always part of a neighbor's idea. Merge it.
+- Common culprits: a one-line "Table 5 summarizes the results." (fold it into the paragraph before
+  the table); a short paragraph that explains a figure after it appears (move it into the caption or
+  the introducing paragraph); a two-line privacy or hosting note (fold it into the paragraph about
+  the same subsystem).
+- The exceptions are a paragraph that introduces a table or a list, and the Conclusion.
+
+### Page fill and white space [TA]
+She called one page's spacing "weird" and "sparse." Large gaps come from layout, not from the
+1.5 spacing the style guide requires:
+- A float that does not fit leaves the rest of the page empty, or strands a one-line paragraph on a
+  page of its own (for example, an appendix intro above a table that moved to the next page). Make
+  the table shorter or the intro one line, so they share a page.
+- LaTeX prefers to break a page before a heading or a list. With a ragged bottom, that can leave a
+  quarter of a page blank. The System Design Report sets `\@secpenalty`, `\@beginparpenalty`, and
+  `\@endparpenalty` to 0 to stop this.
+- Look at every page of the PDF before submitting. A page that is a third empty in the middle of the
+  report looks like an error.
 
 ### Subject line [TA]
 She marked the Prior Art subject line, "Prior Art Report for BevoTag: Wi-Fi Fingerprinting,
@@ -305,13 +384,28 @@ document."
   (The style guide allows page numbers, `[6, p. 23]`, but plain `[n]` is safest with this TA.)
 - Number sources in order of **first citation**: the first source cited is [1].
 - Reuse the same number for later citations of the same source.
+- **Keep the sequence from jumping** [TA]. On the System Design Report draft she found it odd to
+  meet "[6] then [23]." A jump happens whenever a section re-cites an early source next to new ones.
+  Before re-citing, ask whether the point needs the source again:
+  - If an earlier section already made the claim with a citation, point to that section instead
+    ("the options of Section 2.1") or drop the repeated claim.
+  - If a general statement is cited only to introduce a source that a later sentence cites for a
+    specific result, cite the source only at the specific result.
+  - Keep a re-citation when the sentence states a new fact from that source.
+- With `thebibliography`, LaTeX numbers entries in the order they are listed, not in the order they
+  are cited. After moving or removing citations, reorder the `\bibitem` entries to match the first
+  citations (the order of the `\citation` lines in `main.aux`).
 - Put the bracket **before** punctuation, with a space before it: `…indoors [1].`
 - Cite multiple sources as `[2], [3]`.
 
-### Reference list [Guide 3.2, Appendix A]
-- Heading **REFERENCES** (bold caps), directly after the Conclusion.
-- Bracketed numbers **flush left**, text at a tab, single-spaced within an entry, and a blank line
-  between entries.
+### Reference list [TA] [Guide 3.2, Appendix A]
+- Heading **REFERENCES** (bold caps), directly after the Conclusion, not forced onto a new page.
+- Bracketed numbers **flush left**, text at a tab, single-spaced within an entry, and **exactly one**
+  blank line between entries. She asked to "make sure" the reference spacing "is correct." In
+  LaTeX, the default labels are right-aligned (" [1]" sits further right than "[10]"), and the list's
+  `\parsep` adds to `\itemsep`, so the gap grows past one line. The System Design Report fixes both
+  with `\renewcommand{\@biblabel}[1]{[#1]\hfill}` and `\parsep=0pt`.
+- Do not let a URL break right after "https:". (`\def\UrlBigBreaks{}` stops it.)
 - End every entry with a period.
 - Use ***et al.*** for **three or more** authors (the course guide's rule, which overrides the
   newer IEEE rule).
@@ -328,6 +422,10 @@ document."
 ### Numbered lists [TA] [Guide 2.5]
 On "We commit to five measures: …" she wrote "the measures can be mentioned in numbered list below."
 - If a sentence announces a count ("four ways," "five measures"), follow it with a **numbered list**.
+- **Exception: problems and limitations.** On the System Design Report draft, the three limitations
+  of existing trackers were a numbered list with bold lead-ins. She wrote "flow should be better.
+  Limitations should be in a paragraph." Write them as one paragraph ("First, … Second, …
+  Third, …"), followed by a paragraph that answers them in the same order.
 - Introduce every list with a lead-in sentence.
 - Keep items **parallel** in grammar (all start the same way).
 - Indent lists.
@@ -346,6 +444,47 @@ On "We commit to five measures: …" she wrote "the measures can be mentioned in
 - Do not let numbering collide. She confused "four functions" in the text with "four steps" in a
   figure. If two lists of four appear near each other, make the link explicit.
 - She liked the figures ("good job on the figure"), so keep the diagrams.
+- **Do not refer back to a distant table** [TA]. The System Design Report draft cited Table 4 in a
+  paragraph after Table 5, six pages later, and she found it confusing. Restate the value instead
+  ("the three APs above −80 dBm that the coverage specification requires").
+- **No hyphenated words in graphics** [TA]. She flagged "finger-/prints" split across two lines of a
+  block-diagram label. Put the whole word on one line, for example as a label on the arrow.
+- **One font size for every table** [TA]. Do not shrink one table (for example, a Gantt chart in
+  `\footnotesize`) to make it fit. Shorten its labels, narrow its columns, or tighten its row
+  spacing slightly instead.
+- **No section signs (§) in tables** [TA]. Under a "Section" column header, write "15.109," not
+  "§15.109."
+
+### Captions [TA]
+- She said captions may explain a diagram in depth, **but every figure caption must then do the
+  same.** The System Design Report uses one form for all figures: a bold title in title case,
+  then one or two sentences in regular weight that say what the reader should see.
+  - *Figure 1. BevoTag System Block Diagram.* Measurements flow from the tag to the location
+    server, which …
+- Do not repeat a caption's explanation word for word in the text.
+- **Table titles describe the content** [TA]. She called "Results of the EER and Plaza Captures"
+  not descriptive enough. Name what was measured: "Signal Stability, Radios Detected, CSI Frame
+  Rates, and AP Floors Measured in the EER Level 2 and PMA Plaza Captures."
+
+### Photos [TA]
+She said the tripod photo had "too much stuff in [the] background" and was taken from "too far
+away."
+- Crop to the subject. The setup photo now shows only the logger, tripod, cable, and laptop.
+- Label the parts the text mentions with callouts, so the reader does not have to search the photo.
+- When retaking a photo, stand close and use a plain background.
+
+### Plots and diagrams [TA]
+She could not understand the numbers on the analysis plot (labels like "4: -57," an upside-down
+y-axis of plan coordinates in feet, and a title made of file names) and suggested a larger figure.
+- Every number on a plot needs a legend entry or caption sentence that says what it is and its
+  units ("1 = strongest; −48 dBm is the RSSI").
+- Drop coordinates that mean nothing to the reader. A floor diagram needs the floor plan and a
+  scale bar, not axis ticks in sheet coordinates.
+- No file names, scan counters, or debugging titles in a report figure.
+- Use the report's font and a true minus sign (−) in figure text.
+- Make a detailed figure nearly the full text width.
+- Keep the script that draws each figure next to it
+  (`docs/system-design-report/figures/make_scan_diagram.py`), so the figure can be redrawn.
 
 ---
 
@@ -375,7 +514,11 @@ On "We commit to five measures: …" she wrote "the measures can be mentioned in
 - Prior Art Report: **6 to 10 pages**, plus extra space for figures, tables, references, and
   appendixes.
 - System Design Report: **about 15 to 20 pages** of written text, not counting figures, tables,
-  references, and appendixes.
+  references, and appendixes. **[TA]** She also gave a total: **about 40 pages, everything
+  included.** The Nov 30 draft had 47 and she called it too long. The revised report is 39 pages:
+  22 of body, 4 of references, and 13 of appendixes (including 5 divider pages).
+- Before cutting words, recover wasted space: half-empty pages, intros stranded above tables,
+  a reference list forced onto a new page.
 - Other reports have their own limits; check each assignment.
 - Practical target: **the Conclusion should end no later than page 10 plus the space the tables
   take.** For the Prior Art Report, that meant ending on page 11 with about 0.8 page of tables.
@@ -417,18 +560,29 @@ Search the source (`main.tex`) or the PDF text before every submission.
 **Citations and references**
 - [ ] Only plain `[n]` in the text (search for `\cite[`)
 - [ ] References numbered in order of first citation
+- [ ] Citation numbers in the text mostly increase; no early source re-cited without need
 - [ ] *et al.* for three or more authors; no `no.` for IEEE Transactions
+- [ ] Reference labels flush left; exactly one blank line between entries
 
 **Lists, tables, and figures**
-- [ ] A numbered list wherever the text announces a count
+- [ ] A numbered list wherever the text announces a count, except problems or limitations, which
+      stay in a paragraph
 - [ ] Each table or figure is introduced in the paragraph right before it, with a sentence on what
       it shows
-- [ ] Tables are spaced and readable
+- [ ] No reference to a table or figure several pages away
+- [ ] Tables are spaced and readable, all in the same font size, with no § signs
+- [ ] Every figure caption has the same form; every table title says what the table measures
+- [ ] Photos cropped to the subject; every number in a plot explained; no hyphenated words in
+      graphics
+- [ ] No "heard" for radios (use "detected" or "received")
 
 **Format and length**
 - [ ] Memo heading: due date, "Mugdha Jadhao," third-person subject
 - [ ] Page numbers from page 2; 12-point Times; 1.5 spacing; 1-inch margins; ragged right
-- [ ] Length within the assignment's page limit (tables and references excluded)
+- [ ] Length within the assignment's page limit (tables and references excluded) and, for the System
+      Design Report, about 40 pages in total
+- [ ] No paragraph of two or three lines that could join a neighbor
+- [ ] Every page checked in the PDF: no page a third empty, no paragraph stranded above a table
 
 **Process** (her summary: "proofread the document for each other")
 - [ ] At least one other team member has read the whole document before submission
