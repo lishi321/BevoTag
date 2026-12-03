@@ -589,23 +589,10 @@ and a staircase corner near room 2.701 on EER Level~2, each facing north and eas
 of the plaza beside the Physics, Mathematics and Astronomy Building (PMA). Figure~\vref{fig:setup}
 shows the setup, and Table~\vref{tab:capture} summarizes the results.
 
-\begin{figure}[!htb]\setstretch{1.0}
+\begin{figure}[!htb]
 \centering
-\begin{tikzpicture}[font=\small, >={Latex[length=2mm]},
-  call/.style={->, line width=0.9pt}]
-\node[inner sep=0, anchor=south west] (img) at (0,0)
-  {\includegraphics[height=3.3in]{figures/capture-setup-tripod-crop.png}};
-\begin{scope}[x={(img.south east)}, y={(img.north west)}]
-  \node[anchor=west, align=left] (l1) at (1.08,0.88) {Laptop running\\the collector};
-  \node[anchor=west, align=left] (l2) at (1.08,0.72) {USB cable};
-  \node[anchor=west, align=left] (l3) at (1.08,0.56) {Data logger with\\external antenna};
-  \node[anchor=west, align=left] (l4) at (1.08,0.30) {Tripod};
-  \draw[call] (l1.west) -- (0.62,0.86);
-  \draw[call] (l2.west) -- (0.50,0.72);
-  \draw[call] (l3.west) -- (0.43,0.58);
-  \draw[call] (l4.west) -- (0.47,0.30);
-\end{scope}
-\end{tikzpicture}
+% Placeholder photo (4:3). Replace figures/capture-setup.jpg with the final 4:3 photo.
+\includegraphics[width=0.8\linewidth]{figures/capture-setup.jpg}
 \caption{Survey capture setup. \capnote{The data logger and its external antenna stand on a tripod
 at a fixed height and heading, connected by a USB cable to a laptop that runs the collector
 application.}}
