@@ -437,7 +437,10 @@ On "We commit to five measures: …" she wrote "the measures can be mentioned in
   expired patents are free to use…").
 - If the graphic lands on a later page, say so ("Table 1 on the next page").
 - Table titles go **above** ("Table 1. Title"); figure captions go **below** ("Figure 1. Title").
-  Both are bold, initial caps, and centered.
+  Both are bold and centered. The style guide asks for initial caps, but from the System Design
+  Report on, the team writes every caption in **sentence case** ("Table 1. Performance
+  specifications"), keeping proper nouns and abbreviations such as BevoTag, EER, and IEEE
+  capitalized. Use one case for every caption in a report.
 - **Do not crowd tables.** She called one table "readability low and crowded" and praised a table
   with more white space ("Better readability here"). Add space between rows and keep cells to two
   or three lines.
@@ -457,14 +460,18 @@ On "We commit to five measures: …" she wrote "the measures can be mentioned in
 
 ### Captions [TA]
 - She said captions may explain a diagram in depth, **but every figure caption must then do the
-  same.** The System Design Report uses one form for all figures: a bold title in title case,
+  same.** The System Design Report uses one form for all figures: a bold title in sentence case,
   then one or two sentences in regular weight that say what the reader should see.
-  - *Figure 1. BevoTag System Block Diagram.* Measurements flow from the tag to the location
+  - *Figure 1. BevoTag system block diagram.* Measurements flow from the tag to the location
     server, which …
 - Do not repeat a caption's explanation word for word in the text.
 - **Table titles describe the content** [TA]. She called "Results of the EER and Plaza Captures"
-  not descriptive enough. Name what was measured: "Signal Stability, Radios Detected, CSI Frame
-  Rates, and AP Floors Measured in the EER Level 2 and PMA Plaza Captures."
+  not descriptive enough. Name what was measured: "Signal stability, radios detected, channel state
+  information frame rates, and access point floors measured in the EER Level 2 and PMA plaza
+  captures."
+- **Spell out abbreviations in caption titles** where it reads naturally ("access points," not
+  "APs"; "channel state information," not "CSI"), so a reader skimming the tables does not need
+  the text. Names of buildings and standards (EER, PMA, IEEE 802.11) stay as they are.
 
 ### Photos [TA]
 She said the tripod photo had "too much stuff in [the] background" and was taken from "too far
@@ -571,7 +578,8 @@ Search the source (`main.tex`) or the PDF text before every submission.
       it shows
 - [ ] No reference to a table or figure several pages away
 - [ ] Tables are spaced and readable, all in the same font size, with no § signs
-- [ ] Every figure caption has the same form; every table title says what the table measures
+- [ ] Every caption in sentence case; every figure caption has the same form; every table title
+      says what the table measures
 - [ ] Photos cropped to the subject; every number in a plot explained; no hyphenated words in
       graphics
 - [ ] No "heard" for radios (use "detected" or "received")

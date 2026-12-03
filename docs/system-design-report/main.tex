@@ -185,7 +185,7 @@ Room identification is the governing target; because RSSI fingerprinting already
 other performance targets.
 
 \begin{table}[!htb]
-\caption{Performance Specifications}
+\caption{Performance specifications}
 \label{tab:perf}
 \centering
 \begin{spectable}
@@ -215,7 +215,7 @@ estimate, and the tag's status. Table~\vref{tab:io} gives the range of each, wit
 outputs second.
 
 \begin{table}[!htb]
-\caption{Input and Output Specifications}
+\caption{Input and output specifications}
 \label{tab:io}
 \centering
 \begin{spectable}
@@ -246,7 +246,7 @@ estimate on a three-dimensional (3D) campus map, check its status, and configure
 Table~\vref{tab:ui} sets a value for each requirement.
 
 \begin{table}[!htb]
-\caption{User Interface Specifications}
+\caption{User interface specifications}
 \label{tab:ui}
 \centering
 \begin{spectable}
@@ -274,7 +274,7 @@ phone browsers, which replace the ``iOS~17 or Android~13'' criterion of the Proj
 Table~\vref{tab:env} sets these conditions.
 
 \begin{table}[!htb]
-\caption{Operating Environment Specifications}
+\caption{Operating environment specifications}
 \label{tab:env}
 \centering
 \begin{spectable}
@@ -357,7 +357,7 @@ each block, its inputs and outputs, and the reasons for its design.
 \draw[->] (db.east) -| node[lbl, pos=0.25, below]{floor plans} (app.south);
 \draw[<-] (hw.south) -- ++(0,-0.45in) node[lbl, below]{Wi-Fi signals,\\motion, 5~V};
 \end{tikzpicture}
-\caption{BevoTag System Block Diagram. \capnote{Measurements flow from the tag to the location
+\caption{BevoTag system block diagram. \capnote{Measurements flow from the tag to the location
 server, which matches them against the survey database and sends each estimate to the user
 application. Dashed outlines group the blocks that sit together physically, and the same tag
 hardware and firmware record the survey scans.}}
@@ -606,15 +606,15 @@ shows the setup, and Table~\vref{tab:capture} summarizes the results.
   \draw[call] (l4.west) -- (0.47,0.30);
 \end{scope}
 \end{tikzpicture}
-\caption{Survey Capture Setup. \capnote{The data logger and its external antenna stand on a tripod
+\caption{Survey capture setup. \capnote{The data logger and its external antenna stand on a tripod
 at a fixed height and heading, connected by a USB cable to a laptop that runs the collector
 application.}}
 \label{fig:setup}
 \end{figure}
 
 \begin{table}[!htb]
-\caption{Signal Stability, Radios Detected, CSI Frame Rates, and AP Floors Measured in the EER
-Level~2 and PMA Plaza Captures}
+\caption{Signal stability, radios detected, channel state information frame rates, and access point
+floors measured in the EER Level~2 and PMA plaza captures}
 \label{tab:capture}
 \centering
 \begin{spectable}
@@ -660,7 +660,7 @@ Table~\vref{tab:inventory} gives the 301 EER APs by floor; 22 of them have no fl
 names.
 
 \begin{table}[!htb]
-\caption{EER Access Points on Each Floor, from the UT IT List, and the Number Detected from Level~2}
+\caption{EER access points on each floor, from the UT IT list, and the number detected from Level~2}
 \label{tab:inventory}
 \centering
 \begin{spectable}
@@ -723,7 +723,7 @@ positioned APs on 5~GHz fell 4.1~ft (1.2~m) from the true position.
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=0.86\linewidth]{figures/scan-diagram-1-5T2.png}
-\caption{Floor Diagram of One 5~GHz Scan at Point 1.5T2 on EER Level~1. \capnote{Each marker is an
+\caption{Floor diagram of one 5~GHz scan at point 1.5T2 on EER Level~1. \capnote{Each marker is an
 AP whose position the team recorded, drawn over the floor plan. The six APs with the strongest
 signals in this scan are numbered from strongest (1) to weakest (6) and labeled with their RSSI.}}
 \label{fig:tool}
@@ -743,8 +743,8 @@ or 17 scans, 83 in all, and the floor and room rules were applied to each band s
 Table~\vref{tab:rank5} gives the results.
 
 \begin{table}[!htb]
-\caption{Share of Scans in Which the Strongest APs Gave the Correct Floor and Room at Five EER
-Level~1 Points, by Band}
+\caption{Share of scans in which the strongest access points gave the correct floor and room at
+five EER Level~1 points, by band}
 \label{tab:rank5}
 \centering
 \begin{spectable}
@@ -780,7 +780,7 @@ specifications in Section~\ref{sec:specs}. Table~\vref{tab:subtests} lists the k
 subsystem, the data it collects, and its success criterion.
 
 \begin{table}[!htb]
-\caption{Procedure, Data, and Success Criterion of the Key Test for Each Subsystem}
+\caption{Procedure, data, and success criterion of the key test for each subsystem}
 \label{tab:subtests}
 \centering
 \begin{spectable}
@@ -805,7 +805,7 @@ different times of day. Table~\vref{tab:systests} lists the
 system-level tests, which run in weeks 11 to 14 of the schedule in Appendix~D.
 
 \begin{table}[!htb]
-\caption{Procedure, Data, and Success Criterion of Each System-Level Test}
+\caption{Procedure, data, and success criterion of each system-level test}
 \label{tab:systests}
 \centering
 \begin{spectable}
@@ -1085,7 +1085,7 @@ point. A packet capture will confirm that the tag sends only ordinary client tra
 logs on utexas-iot will confirm network association.
 
 \begin{table}[H]
-\caption{IEEE 802.11 Requirements Affecting BevoTag}
+\caption{IEEE 802.11 requirements affecting BevoTag}
 \label{tab:a80211}
 \centering
 \begin{spectable}
@@ -1112,7 +1112,7 @@ and check the board for unintended emissions with a near-field probe, rather tha
 certification testing.
 
 \begin{table}[H]
-\caption{FCC Part 15 Requirements Affecting BevoTag}
+\caption{FCC Part 15 requirements affecting BevoTag}
 \label{tab:afcc}
 \centering
 \begin{spectable}
@@ -1139,7 +1139,7 @@ spare. The team will check compliance through firmware review and unit tests con
 calibration data load correctly at startup.
 
 \begin{table}[H]
-\caption{IEEE 1451.0 Guidelines Affecting BevoTag}
+\caption{IEEE 1451.0 guidelines affecting BevoTag}
 \label{tab:a1451}
 \centering
 \begin{spectable}
@@ -1165,7 +1165,7 @@ verify these measures, the team will read back flash memory after a factory rese
 against NIST test vectors, and confirm that secure boot rejects an unsigned firmware image.
 
 \begin{table}[H]
-\caption{Data Security Requirements Affecting BevoTag}
+\caption{Data security requirements affecting BevoTag}
 \label{tab:anist}
 \centering
 \begin{spectable}
@@ -1191,7 +1191,7 @@ that protection on the bench by checking the charge cutoff voltage, the short-ci
 charge current against the cell's datasheet limits.
 
 \begin{table}[H]
-\caption{IEC 62133-2 Requirements Affecting BevoTag}
+\caption{IEC 62133-2 requirements affecting BevoTag}
 \label{tab:aiec}
 \centering
 \begin{spectable}
@@ -1219,7 +1219,7 @@ network functions against the policy and by confirming with a packet capture tha
 its own telemetry and ordinary client traffic.
 
 \begin{table}[H]
-\caption{University Network Policy Provisions Affecting BevoTag}
+\caption{University network policy provisions affecting BevoTag}
 \label{tab:aaup}
 \centering
 \begin{spectable}
@@ -1242,7 +1242,7 @@ ECE IT web hosting rule & Running a web service locally requires the consent of 
 Table~\vref{tab:wbs} lists every major task and activity, organized by subsystem.
 
 \begin{table}[H]
-\caption{Work Breakdown Structure}
+\caption{Work breakdown structure}
 \label{tab:wbs}
 \centering
 \begin{spectable}\renewcommand{\arraystretch}{1.0}
@@ -1299,7 +1299,7 @@ Table~\vref{tab:wbs} lists every major task and activity, organized by subsystem
 Table~\vref{tab:lrc} assigns each WBS activity to one responsible member and supporting members.
 
 \begin{table}[H]
-\caption{Linear Responsibility Chart (R = Responsible, S = Supports)}
+\caption{Linear responsibility chart (R = responsible, S = supports)}
 \label{tab:lrc}
 \centering
 \begin{spectable}\renewcommand{\arraystretch}{0.96}\setlength{\tabcolsep}{3pt}
@@ -1355,8 +1355,8 @@ Table~\vref{tab:lrc} assigns each WBS activity to one responsible member and sup
 Table~\vref{tab:gantt} shows each WBS activity (bars) and milestone (bullets) by week.
 
 \begin{table}[H]
-\caption{Gantt Chart for EE 464 by Week: Winter Break (B), December 5 to January 10; Weeks 1 to 16,
-Starting January 11, 2027; and Finals (F), April 29 to May 3}
+\caption{Gantt chart for EE 464 by week: winter break (B), December 5 to January 10; weeks 1 to 16,
+starting January 11, 2027; and finals (F), April 29 to May 3}
 \label{tab:gantt}
 \centering
 \newcommand{\gb}{\rule[1pt]{0.19in}{6pt}}
@@ -1423,7 +1423,7 @@ quantities for two tags and without small passive components. Each cost is an es
 the lowest that the team found at online retailers.
 
 \begin{table}[H]
-\caption{Bill of Materials}
+\caption{Bill of materials}
 \label{tab:bom}
 \centering
 \begin{spectable}
