@@ -219,12 +219,12 @@ outputs second.
 \label{tab:io}
 \centering
 \begin{spectable}
-\begin{tabularx}{\linewidth}{@{}L{1.75in} Y L{2.0in}@{}}
+\begin{tabularx}{\linewidth}{@{}L{1.5in} Y L{2.3in}@{}}
 \toprule
 \textbf{Input/Output} & \textbf{Description} & \textbf{Value or Range} \\
 \midrule
 Wi-Fi RSSI input & Strength of each Wi-Fi signal & $-100$ to $-30$~dBm \\
-Wi-Fi CSI input (optional) & Response per subcarrier \cite{espcsi} & 64 per 20~MHz (52 to 56 active) \\
+CSI input (optional) & Response per subcarrier \cite{espcsi} & 64 per 20~MHz (52 to 56 active) \\
 Acceleration input & Linear acceleration from IMU & $\pm 8$~g \\
 Angular rate input & Rotation rate from IMU & $\pm 1000$ degrees/s \\
 Charging input & Power that charges the battery & 5~V through USB-C \\
@@ -268,7 +268,9 @@ USB-C connection & Configure and debug a tag & Tag recognized within 5~s \\
 BevoTag will operate in the physical conditions of the surveyed campus zones and within the computing
 and network environment that the university and the team provide. The tag will join utexas-iot, the
 network that the university provides for Internet of Things devices \cite{utiot}, because the main
-utexas network offers no 2.4~GHz service \cite{utwifi}. The location server will run on a cloud Linux
+utexas network offers no 2.4~GHz service \cite{utwifi}. Before a tag joins, its hardware address will
+be registered through the university's network portal, with address randomization disabled
+(Appendix~A). The location server will run on a cloud Linux
 virtual machine (VM), for the reasons given in Section~\ref{sec:server}. The application will run in current laptop and
 phone browsers, which replace the ``iOS~17 or Android~13'' criterion of the Project Definition.
 Table~\vref{tab:env} sets these conditions.
@@ -304,8 +306,8 @@ and displays the location of a tagged item within the surveyed campus areas, tog
 and documentation needed to extend it. The delivery will consist of six items:
 \begin{enumerate}
   \item \textbf{BevoTag hardware device:} a compact, battery-powered tag in an enclosure.
-  \item \textbf{Embedded firmware:} software on the tag that reads the sensors and reports over
-    Wi-Fi.
+  \item \textbf{Embedded firmware:} software on the tag that reads the sensors, estimates the tag's
+    heading, and reports over Wi-Fi.
   \item \textbf{Campus survey and map:} Wi-Fi survey data and a digital 3D map of the designated
     test areas.
   \item \textbf{Location server software:} cloud-hosted software that estimates and stores each
@@ -387,7 +389,8 @@ Wi-Fi radios outdoors than the indoor captures did.
 The tag uses an external omnidirectional antenna, connected through a miniature coaxial (u.FL)
 connector, instead of the antenna printed on the ESP32 module; in the experiment of
 Section~\ref{sec:rr-collect}, it halved the largest change in an AP's RSSI when the board turned,
-from 10~dB to 5~dB. The IMU is the LSM9DS1, a nine-axis module whose $\pm 8$~g accelerometer range
+from 10~dB to 5~dB. The tag will use a dual-band version of this antenna, because the ESP32-C5 also
+scans at 5~GHz. The IMU is the LSM9DS1, a nine-axis module whose $\pm 8$~g accelerometer range
 and $\pm 2000$~degrees/s gyroscope range cover the inputs in Table~\ref{tab:io} at 100~Hz or faster,
 and whose magnetometer adds a compass heading for the fusion filter.
 
@@ -423,7 +426,8 @@ functions:
 \begin{enumerate}
   \item Sample the IMU at 100~Hz or faster, timestamp every sample, and compute the heading and a
     motion flag.
-  \item Scan Wi-Fi RSSI and keep only the results that come from APs.
+  \item Scan Wi-Fi RSSI on both the 2.4~GHz and 5~GHz bands and keep only the results that come
+    from APs.
   \item Package the measurements, battery level, and connection state into a telemetry report.
   \item Send each report to the location server over utexas-iot, encrypted with TLS, at least every
     10~s while moving and once a minute while still.
@@ -644,7 +648,7 @@ the physical APs in each building, which the university does not publish. The te
 Operations and Planning team reviewed the request, the university released the AP lists and the
 complete floor plans of EER and ECJ. Each AP's name encodes its building, floor, and room.
 Table~\vref{tab:inventory} gives the 301 EER APs by floor; 22 of them have no floor or room in their
-names.
+names. Its second row counts the listed APs on each floor that the Level~2 captures detected.
 
 \begin{table}[!htb]
 \caption{EER access points on each floor, from the UT IT list, and the number detected from Level~2}
@@ -705,7 +709,8 @@ scan, it shows four views:
 \end{enumerate}
 A floor diagram accompanies each scan. Figure~\vref{fig:tool} shows the diagram for one scan at a
 point labeled 1.5T2 on EER Level~1, in which the particle estimate from the six strongest
-positioned APs on 5~GHz fell 4.1~ft (1.2~m) from the true position.
+positioned APs on 5~GHz fell 4.1~ft (1.2~m) from the true position. The strongest AP in that scan
+was 20.6~ft from the true position, farther than the second strongest, at 19.2~ft.
 
 \begin{figure}[!htb]
 \centering
@@ -821,9 +826,9 @@ in Appendix~D, and the bill of materials (BOM) in Appendix~E.
 
 \subsection{Project Activities}
 The WBS in Appendix~B divides the work into major tasks, each with four or five activities. The
-first five tasks follow the subsystems of Figure~\ref{fig:block}: finishing the tag hardware,
-extending the firmware to its tracking mode, surveying the benchmark areas, building the location
-server and fusion filter, and turning the 3D building view into the user application. The sixth task
+first five tasks follow the subsystems of Figure~\ref{fig:block}: the tag hardware, the firmware's
+tracking mode, the benchmark survey, the location server and fusion filter, and the user
+application. The sixth task
 integrates these subsystems and runs the tests of Section~\ref{sec:testplan}, and the seventh
 produces the course deliverables and the final documentation.
 
@@ -842,8 +847,10 @@ The division is also equitable: each member is responsible for at least one majo
 at least one other, and all five take part in integration and testing.
 
 \subsection{Project Schedule}
-The Gantt chart in Appendix~D runs from December 5, 2026, to the end of finals on May 3, 2027. The course dates for EE~464 have not yet been announced, so the team set its own milestones. Work
-between semesters will confirm the parts, start the firmware's tracking mode, and begin the EER
+The Gantt chart in Appendix~D runs from December 5, 2026, to the end of finals on May 3, 2027. The
+course dates for EE~464 have not yet been announced, so the team set its own milestones and will
+align them with the course deadlines, such as the demonstration and the Open House, once they are
+published. Work between semesters will confirm the parts, start the firmware's tracking mode, and begin the EER
 Level~2 survey. The spring semester begins on January 11, 2027, and the plan reaches seven milestones
 in this order:
 \begin{enumerate}
@@ -995,7 +1002,7 @@ Hosting} [Online]. Available:
 \url{https://cloud.wikis.utexas.edu/wiki/spaces/eceit/pages/37754680/Web+Publishing+and+Hosting}.
 
 \bibitem{utaup}
-The University of Texas at Austin Information Security Office. (2019, Aug.~28). \emph{Acceptable
+The University of Texas at Austin Inf. Secur. Office. (2019, Aug.~28). \emph{Acceptable
 Use Policy for University Students} [Online]. Available:
 \url{https://security.utexas.edu/policies/aup}.
 
